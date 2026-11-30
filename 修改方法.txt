@@ -105,3 +105,9 @@ ${goldPrice.toLocaleString()} 金幣` : `報酬：龍之鑽石 × 666`;
 十四   席琳結晶修改   05-kill-progression   第一個1是boss 第二個1是小怪 第二排的1);是掉落數量
 let _cr = (mob.boss ? 0.1 : 0.00001)
 gainItem('sherine_crystal', 1);
+
+
+十五   王族傭兵上限7修改,其他職業傭兵上限3修改 06-status-allies ******目前沒修改,要改問AI******
+const ALLY_ACTIVE_MAX = 3;         // 非王族協力傭兵上限。
+const ROYAL_ALLY_ACTIVE_MAX = 7;   // 王族最多帶滿帳號其餘 7 個角色。
+
