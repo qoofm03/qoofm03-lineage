@@ -1417,7 +1417,7 @@
         let goldPrice = _goldBuyerPrice(w);
         let buyerVerb = isGoldBuyer ? '收' : '鑽收';
         let buyerAmount = isGoldBuyer ? ` <b>${goldPrice.toLocaleString()} 金幣</b>` : '';
-        let rewardText = isGoldBuyer ? `報酬：${goldPrice.toLocaleString()} 金幣` : `報酬：龍之鑽石 × ${Math.max(1, Math.floor(Number(w.reward) || 1))}`;
+        let rewardText = isGoldBuyer ? `報酬：${goldPrice.toLocaleString()} 金幣` : `報酬：龍之鑽石 × 666`;
         let proofText = d && _isEquipmentDef(d)
             ? '成交後會消耗道具欄或倉庫內這件指定裝備；已穿戴的裝備不會被消耗。'
             : '成交後會消耗道具欄或倉庫內 1 個指定物品。';
@@ -1516,7 +1516,7 @@
             }
             let amount = isGoldBuyer
                 ? _goldBuyerPrice(liveWanderer)
-                : Math.max(1, Math.floor(Number(liveWanderer.reward) || 1));
+                : 666;
             let goldBefore = Math.max(0, Math.floor(Number(player.gold) || 0));
             if (isGoldBuyer) player.gold = goldBefore + amount;
             else st.diamonds += amount;

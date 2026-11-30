@@ -95,3 +95,8 @@ let st = d.pstat, cap = 60;
 if ((player.panaceaUsed || 0) >= 60)
 萬能藥最多只能使用 60 瓶
 ${player.panaceaUsed}/60
+
+
+十三   NPC賣龍之鑽石數量 24-pandora-relic-market 把兩個地方666是鑽石數量
+${goldPrice.toLocaleString()} 金幣` : `報酬：龍之鑽石 × 666`;
+: 666;
