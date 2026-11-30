@@ -110,4 +110,4 @@ gainItem('sherine_crystal', 1);
 十五   王族傭兵上限7修改,其他職業傭兵上限3修改 06-status-allies ******目前沒修改,要改問AI******
 const ALLY_ACTIVE_MAX = 3;         // 非王族協力傭兵上限。
 const ROYAL_ALLY_ACTIVE_MAX = 7;   // 王族最多帶滿帳號其餘 7 個角色。
-
+function allySlotList() { return ←這邊後面要修改['1','2','3','4','5','6'以此類推到24才可以存檔24人
