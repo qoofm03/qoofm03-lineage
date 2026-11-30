@@ -103,7 +103,7 @@ ${goldPrice.toLocaleString()} 金幣` : `報酬：龍之鑽石 × 666`;
 
 
 十四   席琳結晶修改   05-kill-progression   第一個1是boss 第二個1是小怪 第二排的1);是掉落數量
-let _cr = (mob.boss ? 0.1 : 0.00001)
+let _cr = (mob.boss ? 0.0001 : 0.00001)
 gainItem('sherine_crystal', 1);
 
 
