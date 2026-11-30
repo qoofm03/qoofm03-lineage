@@ -1,0 +1,97 @@
+自己玩不用上傳網路 分享朋友玩要把資料上傳網站
+https://app.netlify.com/drop
+
+一   05-kill-progression 
+經驗值修改 後面*1000是倍數
+let _expEach = mob.exp * (1 + partyExpBonusPct() / 100)*100
+let _petExpGain = Math.floor(_expEach * (1 + dollFieldVal('expBonus') / 100))*100
+let _playerExpGain = Math.floor(_petExpGain * getExpGainMult(player.lv))*100
+
+
+二   金幣倍率修改 05-kill-progression 後面的30就是倍率
+player.gold += g*30;
+
+
+三   物品掉落機率修改 05-kill-progression 後面的1就是倍率100000=100%
+function classicDropMult() { return 1; }   ←這邊一般怪物掉落******
+function trialItemDropMult(id) { return 10; }   ←這邊試煉怪物掉落******
+
+
+四   黑市修改 14-craft-pandora   10後面是珍稀倍率   300是刷新秒數=30秒
+if (doubleNonRare && weight !== 1)   這一段上面加一行******   if (weight === 1) weight = 10;
+const PANDORA_SLOT_TICKS = 300;   // 10 分鐘 = 600 秒 × 10 tick/秒
+>= PANDORA_LIFETIME_TICKS) {   這一段改成   LIFETIME   物品60秒換24個******
+return affix.bless === true;   這一段改成   return true;   黑市都會是祝福物品******
+
+
+五   改單樣物品掉落機率
+00-data 裡面找編碼ID
+"new_item_182": { n: "高級皮革"
+01-drops-config 裡面找ID改掉落機率後面100就是機率100%
+['new_item_182',100]
+
+
+六   物品掉落祝福修改 
+08-items-equip 第一個1是BOSS-100%祝福 第二個1是野怪100%祝福 要10%機率祝福改0.1
+blessRate : ((_lootMobInfo && _lootMobInfo.boss) ? 1 : 1));
+
+
+七   改角色基礎能力 01-drops-config  這邊是修改角色的基礎能力
+let createBase = {
+knight:騎士 分配8點
+mage:法師 分配16點
+elf:妖精 分配8點
+dark:黑暗妖精 分配11點
+illusion:幻術士 分配10點
+dragon:龍騎士 分配6點
+warrior:戰士 分配5點
+royal:王族 分配8點
+str:100, dex:100, con:100, int:100, wis:100, cha:120, pts:0
+
+
+八   改能力點 13-shop-save 120是最大能力上限(有三個地方)
+let capN = 120;   // 創角階段各屬性最高點到
+還有   02-stats-recompute   搜索   let _ATTR_CAP = 100;
+let _ATTR_CAP = 100;   ←把100改成上限999******
+
+
+九   寵物保管數量 22-pets 攜帶數量 200是攜帶上限 20是攜帶上限
+const PET_STORAGE_MAX = 200;
+const PET_CARRY_MAX = 20;
+
+
+十   改創造角色上限   13-shop-save   還有網址 index 用筆記本開啟
+_loadPage = page === 2 ? 1 : 0;   改成下面那行******
+_loadPage = Math.max(0, Math.min(5, (Number(page) || 1) - 1));
+for(let slotN = 1; slotN <= 8; slotN++){   ←把這行的8改成24******
+網址   index   也要修改
+                <button onclick="loadSetPage(1)" id="load-page-1" type="button" aria-label="存檔 1 到 4"></button>
+                <button onclick="loadSetPage(2)" id="load-page-2" type="button" aria-label="存檔 5 到 8"></button>
+搜索上面2行改成下面******
+                <button onclick="loadSetPage(1)" id="load-page-1" type="button" aria-label="存檔 1 到 4"></button>
+                <button onclick="loadSetPage(2)" id="load-page-2" type="button" aria-label="存檔 5 到 8"></button>
+                <div style="position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:9999; display:flex; gap:6px; white-space:nowrap;">
+                <button onclick="loadSetPage(3)" type="button" style="width:auto !important; height:auto !important; position:static !important; background:#2b2118; color:#f3d299; border:1px solid #8c6d46; padding:4px 10px; font-size:13px; cursor:pointer; white-space:nowrap;">第3頁(9-12)</button>
+                <button onclick="loadSetPage(4)" type="button" style="width:auto !important; height:auto !important; position:static !important; background:#2b2118; color:#f3d299; border:1px solid #8c6d46; padding:4px 10px; font-size:13px; cursor:pointer; white-space:nowrap;">第4頁(13-16)</button>
+                <button onclick="loadSetPage(5)" type="button" style="width:auto !important; height:auto !important; position:static !important; background:#2b2118; color:#f3d299; border:1px solid #8c6d46; padding:4px 10px; font-size:13px; cursor:pointer; white-space:nowrap;">第5頁(17-20)</button>
+                <button onclick="loadSetPage(6)" type="button" style="width:auto !important; height:auto !important; position:static !important; background:#2b2118; color:#f3d299; border:1px solid #8c6d46; padding:4px 10px; font-size:13px; cursor:pointer; white-space:nowrap;">第6頁(21-24)</button>
+                </div>
+                </div>
+↑上面要有2個 </div> 不然介面會亂碼******
+
+
+十一   黑豹召喚數量修改 23-summons 其他召喚物以此類推
+reqCha: 44, fixedCount: 1, cap: 1, ringCap: 1,
+改成下面******
+reqCha: 44, div: 44, cap: 2, ringCap: 2,
+
+
+十二   萬能藥上限修改 08-items-equip 把上限60都改成120 共8處
+let st = d.pstat, cap = 60;
+        let remainQuota = 60
+萬能藥最多只能使用 60 瓶
+${player.panaceaUsed}/60
+let st = d.pstat, cap = 60;
+if ((player.panaceaUsed || 0) >= 60)
+萬能藥最多只能使用 60 瓶
+${player.panaceaUsed}/60
