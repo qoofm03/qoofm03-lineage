@@ -6,7 +6,7 @@ https://app.netlify.com/drop
 let _expEach = mob.exp * (1 + partyExpBonusPct() / 100)*100   基礎分配經驗
 let _petExpGain = Math.floor(_expEach * (1 + dollFieldVal('expBonus') / 100))*100   寵物獲得經驗
 let _playerExpGain = Math.floor(_petExpGain * getExpGainMult(player.lv))*100   玩家獲得經驗
-****** 05-kill-progression ****** 即使王子100了傭兵依然會有經驗
+****** 05-kill-progression ****** 即使隊長100了傭兵依然會有經驗
 搜索 let _gain = _playerExpGain;
 改成 let _gain = Math.floor(_petExpGain * getExpGainMult(a.lv || 1));
 
@@ -23,8 +23,13 @@ function trialItemDropMult(id) { return 10; }   ←這邊試煉怪物掉落*****
 四   黑市修改 14-craft-pandora   10後面是珍稀倍率   300是刷新秒數=30秒
 if (doubleNonRare && weight !== 1)   這一段上面加一行******   if (weight === 1) weight = 10;
 const PANDORA_SLOT_TICKS = 300;   // 10 分鐘 = 600 秒 × 10 tick/秒
->= PANDORA_LIFETIME_TICKS) {   這一段改成   LIFETIME   物品60秒換24個******
+: 0)) >= PANDORA_LIFETIME_TICKS) {   這一段 LIFETIME 改成 SLOT 物品60秒換24個******
 return affix.bless === true;   這一段改成   return true;   黑市都會是祝福物品******
+****** 黑市修改遺物冷卻時間跟龍鑽消耗 ******
+const BOARD_COOLDOWN_MS = 24 * 60 * 60 * 1000;   改成下面那一段******
+const BOARD_COOLDOWN_MS = 0;
+const RELIC_SEARCH_COST = 100;   這段100改成6 一次消耗6鑽******
+
 
 
 五   改單樣物品掉落機率

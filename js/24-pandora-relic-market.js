@@ -12,8 +12,8 @@
     const BROADCAST_MS = 5 * 60 * 1000;
     const GOLD_BROADCAST_OFFSET_MS = 1 * 60 * 1000;   // 龍鑽先喊；金幣延後 1 分鐘，兩者仍各自每 5 分鐘廣播
     const BROADCAST_PIN_MAX = 2;   // 📌 v3.5.77 叫賣訊息常駐在「系統與物品日誌」頂端的最大條數（超出者排隊，前面的人被互動/離場後自動遞補）
-    const BOARD_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-    const RELIC_SEARCH_COST = 100;
+    const BOARD_COOLDOWN_MS = 0;
+    const RELIC_SEARCH_COST = 6;
     const WANDERER_CHANCE = 0.50;
     const GOLD_WANDERER_CHANCE = 0.30;
     const WANDERER_CARD_CHANCE = 0.10;
@@ -1812,7 +1812,7 @@
         return `<section class="pandora-relic-board">
             <div class="pandora-relic-board-head">
                 <b>遺物布告欄</b>
-                <span>搜尋費用 ${RELIC_SEARCH_COST} 龍之鑽石・完成或取消後，該欄冷卻 24 小時</span>
+                <span>搜尋費用 ${RELIC_SEARCH_COST} 龍之鑽石・完成或取消後，該欄冷卻 0 小時</span>
             </div>
             <div class="pandora-relic-grid">${cards}</div>
         </section>`;
