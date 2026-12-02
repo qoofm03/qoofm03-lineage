@@ -383,7 +383,7 @@ function killMob(idx) {
     if (player.allies && player.allies.length && mob.exp) {
         player.allies.forEach(a => {
             if (!a || a._downed) return;
-            let _gain = _playerExpGain;
+            let _gain = Math.floor(_petExpGain * getExpGainMult(a.lv || 1));
             if (_gain <= 0) return;
             a.exp = (a.exp || 0) + _gain;
             a._expGained = (a._expGained || 0) + _gain;

@@ -6,6 +6,9 @@ https://app.netlify.com/drop
 let _expEach = mob.exp * (1 + partyExpBonusPct() / 100)*100   基礎分配經驗
 let _petExpGain = Math.floor(_expEach * (1 + dollFieldVal('expBonus') / 100))*100   寵物獲得經驗
 let _playerExpGain = Math.floor(_petExpGain * getExpGainMult(player.lv))*100   玩家獲得經驗
+****** 05-kill-progression ****** 即使王子100了傭兵依然會有經驗
+搜索 let _gain = _playerExpGain;
+改成 let _gain = Math.floor(_petExpGain * getExpGainMult(a.lv || 1));
 
 
 二   金幣倍率修改 05-kill-progression 後面的30就是倍率
