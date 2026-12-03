@@ -59,12 +59,15 @@ function summonAttack(sm, owner) {
     }
     // 🧝 傭兵屬性精靈保持無敵抽象實體，但攻擊完整改走玩家 v2 精靈公式：四屬性骰值/攻速、命中、裝備、MR穿透、剋制、幻覺光環及精靈王15%全體技。
     if((sm.skId === 'sk_elf_summon' || sm.skId === 'sk_elf_summon2') && typeof spiritAttackOnce === 'function') {
-        let _st = getTarget(); if(!_st) return;
-        sm.form = sm.form || sm.n || '屬性精靈';
-        sm._king = sm.skId === 'sk_elf_summon2' && owner.mastery === 'e_spirit';
+    sm._form = sm.form || sm.n || '屬性精靈';
+    sm._king = sm.skId === 'sk_elf_summon2' && owner.mastery === 'e_spirit';
+    let _cnt = summonAttackCount(sm, owner);
+    for(let i = 0; i < _cnt; i++) {
+        let _st = getTarget(); if(!_st) break;
         spiritAttackOnce(sm, _st, owner);
-        return;
     }
+    return;
+}
     let t = getTarget(); if(!t) return;
     let cha = (owner.d && owner.d.cha) || 0;
     let _sgb = (typeof summonGearBonus === 'function') ? summonGearBonus(owner) : { dmg: 0, hit: 0 };   // 🏺 喚獸師的訓練鞭：召喚物額外傷害/命中（掃 owner 裝備欄）
