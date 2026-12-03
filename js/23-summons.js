@@ -57,11 +57,11 @@ const SUMMON_TIERS = [
     { reqLv: 64, div: 20, cap: 6, ringCap: 6, mobs: [
         { n: '地獄束縛犬', lv: 50, hp: 750, aspd: 15, ring: true, proc: [{ kind: 'magicAll', p: 0.10, name: '火焰噴吐', ele: 'fire' }] } ] },
     { reqLv: 68, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.1, mobs: [
-        { n: '變形怪首領', lv: 53, hp: 1500, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.15, name: '冰裂術', ele: 'water' }, { kind: 'magic', p: 0.15, name: '烈炎術', ele: 'fire' }] } ] },
+        { n: '變形怪首領', lv: 53, hp: 2000, aspd: 17, ring: true, proc: [{ kind: 'magic', p: 0.15, name: '冰裂術', ele: 'water' }, { kind: 'magic', p: 0.15, name: '烈炎術', ele: 'fire' }] } ] },
     { reqLv: 72, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.2, mobs: [
-        { n: '巨大牛人', lv: 53, hp: 2000, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '寒冰鎚', ele: 'water', heavy: 1.6, slow: true }] } ] },
+        { n: '巨大牛人', lv: 53, hp: 2500, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '寒冰鎚', ele: 'water', heavy: 1.6, slow: true }] } ] },
     { reqLv: 72, reqCha: 44, div: 44, cap: 2, ringCap: 2, premium: 1.3, mobs: [
-        { n: '黑豹', lv: 63, hp: 3000, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '地面震裂', ele: 'earth', heavy: 1.6, stun: true }] } ] }
+        { n: '黑豹', lv: 63, hp: 3000, aspd: 22, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '地面震裂', ele: 'earth', heavy: 1.6, stun: true }] } ] }
 ];
 const SUMMON_NO_RING_MAX_LV = 52;   // 無戒指：固定召喚「已解鎖最高階」預設怪，上限 52 魔熊階
 
@@ -370,24 +370,24 @@ function necroSkeletonTick() {
 //   欄位：dice=[顆數,面數]·scale=固定值除數(魅力×等級/scale·可小數)·hp/aspd 依屬性。
 const SPIRIT_DEF = {
     sk_elf_summon:  { lv: 40, strong: false, mrPenBase: 10, hitLvOff: 10, dmgMult: 1.00, ele: {
-        water: { hp: 600, aspd: 13, dice: [2, 38], scale: 11 },
-        wind:  { hp: 600, aspd: 13, dice: [2, 38], scale: 11 },
-        fire:  { hp: 500, aspd: 11, dice: [2, 33], scale: 12.5 },
-        earth: { hp: 700, aspd: 11, dice: [2, 33], scale: 12.5 } } },
+        water: { hp: 400, aspd: 18, dice: [2, 38], scale: 11 },
+        wind:  { hp: 400, aspd: 18, dice: [2, 38], scale: 11 },
+        fire:  { hp: 400, aspd: 16, dice: [2, 33], scale: 12.5 },
+        earth: { hp: 400, aspd: 16, dice: [2, 33], scale: 12.5 } } },
     sk_elf_summon2: { lv: 50, strong: true, mrPenBase: 20, hitLvOff: 20, dmgMult: 1.18, ele: {
-        water: { hp: 1200, aspd: 13, dice: [3, 48], scale: 5.5 },
-        fire:  { hp: 1000, aspd: 11, dice: [3, 43], scale: 6.2 },
-        earth: { hp: 1500, aspd: 11, dice: [3, 40], scale: 6.6 },
-        wind:  { hp: 1200, aspd: 13, dice: [3, 42], scale: 6.3 } } }
+        water: { hp: 600, aspd: 18, dice: [3, 48], scale: 5.5 },
+        fire:  { hp: 600, aspd: 16, dice: [3, 43], scale: 6.2 },
+        earth: { hp: 650, aspd: 16, dice: [3, 40], scale: 6.6 },
+        wind:  { hp: 720, aspd: 18, dice: [3, 42], scale: 6.3 } } }
 };
 // 👑 精靈王（精靈精通專屬）：HP＝強力×2 循曲線·單發約強力 1.6 倍；攻擊命中後 15% 機率釋放「同屬性全體法術」（每目標約半發威力·吃魔抗/剋制）
 const SPIRIT_KING = { lv: 60, mrPenBase: 30, hitLvOff: 25, dmgMult: 1.30,
     aoe: { p: 0.15, names: { water: '冰雪暴', fire: '火風暴', wind: '龍捲風', earth: '震裂術' } },
     ele: {
-        water: { hp: 2300, aspd: 13, dice: [4, 54], scale: 3.9 },
-        fire:  { hp: 2000, aspd: 11, dice: [4, 48], scale: 4.4 },
-        earth: { hp: 2500, aspd: 11, dice: [4, 45], scale: 4.6 },
-        wind:  { hp: 2300, aspd: 13, dice: [4, 48], scale: 4.4 } } };
+        water: { hp: 1200, aspd: 18, dice: [4, 54], scale: 3.9 },
+        fire:  { hp: 1200, aspd: 16, dice: [4, 48], scale: 4.4 },
+        earth: { hp: 1300, aspd: 16, dice: [4, 45], scale: 4.6 },
+        wind:  { hp: 1440, aspd: 18, dice: [4, 48], scale: 4.4 } } };
 const SPIRIT_ELE_ZH = { fire: '火', water: '水', wind: '風', earth: '地' };
 function _spiritSpec(skId, ele, king) {   // 實體規格（依技能/屬性/是否精靈王合併）
     const base = king ? SPIRIT_KING : (SPIRIT_DEF[skId] || SPIRIT_DEF.sk_elf_summon);
@@ -476,11 +476,11 @@ function summonV2CastFor(skId, silent) {   // castSkill 分流入口（sk_summon
         const spec = _spiritSpec(skId, ele, king);
         const form = _spiritFormName(skId, ele);
         // 動態分派：精靈王＝原「強力X屬性精靈」圖（專屬）；強力屬性精靈（無精通）與一般精靈＝「X屬性精靈」圖
-        const gfx = SPIRIT_ELE_ZH[ele] + '屬性精靈';
+        const gfx = (king ? '強力' : '') + SPIRIT_ELE_ZH[ele] + '屬性精靈';
         const cha = (player.d && player.d.cha) || 0;
-        const cnt = Math.max(1, Math.floor(cha / 10)); // 每 10 點魅力 1 隻（魅力120 = 12隻）
+        const cnt = Math.max(1, Math.floor(cha / 10));
         for (let i = 0; i < cnt; i++) {
-            ents.push({ id: uid(), skId: skId, form: form, formGfx: gfx, ele: ele, lv: spec.lv, hp: spec.hp, mhp: spec.hp, king: king, atkCd: 5 + i });
+            ents.push({ uid: uid(), skId: skId, form: form, formGfx: gfx, ele: ele, lv: spec.lv, hp: spec.hp, mhp: spec.hp, _king: king, _atkCd: 5 + i });
         }
         castMsg = king
             ? `精靈之力在你的精通下昇華——你召喚了 <span class="text-purple-300 font-bold">${form}</span>！`

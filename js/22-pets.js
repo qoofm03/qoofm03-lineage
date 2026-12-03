@@ -1447,30 +1447,12 @@ function _petAnimApply() {
         let outs = (typeof player !== 'undefined' && player && player.cls) ? petsOutList() : [];
         if (typeof summonRenderList === 'function') outs = outs.concat(summonRenderList());   // 🧙 v3.2.19 召喚物 v2 共用寵物圖層（同欄位協定：uid/form/_px/_py/_dir/_animAct/_downed）
         if (typeof guardRenderList === 'function') outs = outs.concat(guardRenderList());   // 🏰 城堡護衛 v2 共用寵物圖層（同欄位協定·八方向 assets/anim/<form>/d<dir>）
-        if (typeof player !== 'undefined' && player && Array.isArray(player.allies)) {
-            const _eleZh = { fire:'火', water:'水', wind:'風', earth:'地' };
-            player.allies.forEach(a => {
-                if (!a || a._downed || !a.summon || a.summon._downed) return;
-                if (!String(a.summon.n || a.summon.form || '').includes('精靈')) return;
-                let _cnt = (typeof summonAttackCount === 'function') ? summonAttackCount(a.summon, a) : 1;
-                let _gfx = (_eleZh[a.summon.ele] || '水') + '屬性精靈';
-                a.summon._clones = a.summon._clones || [];
-                while (a.summon._clones.length < _cnt) a.summon._clones.push({ uid: (a.summon.uid || 'ms') + '_' + a.summon._clones.length });
-             for (let i = 0; i < _cnt; i++) {
-                 let c = a.summon._clones[i];
-                 c.form = a.summon.form || a.summon.n; c.formGfx = _gfx; c._downed = false;
-                 if (c._px == null) { c._px = 0.25 + i * 0.14; c._py = 0.62 + (i % 2) * 0.12; }
-                 if (a.summon._animAct) c._animAct = { k: a.summon._animAct.k, t: a.summon._animAct.t + i * 120 };
-                 outs.push(c);
-             }
-            });
-        }
         let show = _petInWild() && !(bv && bv.classList.contains('hidden'));
         // 清掉不在場的
         layer.querySelectorAll('[data-pet]').forEach(el => { if (!show || !outs.some(p => p.uid === el.getAttribute('data-pet'))) el.remove(); });
         if (!show) return;
         let hostRect = host.getBoundingClientRect();
-        let _idx = 0; for (let p of outs) { _idx++;
+        for (let p of outs) {
             if (!p._downed) _petWanderStep(p, host, hostRect);   // 倒地/死亡殘影不再移動（v3.2.19 修：原本倒地仍會閒晃漂移）
             let dir = (p._dir != null) ? p._dir : 6;
             let gfxForm = p.formGfx || p.form;   // 👑 v3.2.25 動態別名：顯示名≠圖檔資料夾（精靈王借用強力精靈圖·強力精靈改用一般精靈圖）
@@ -1483,8 +1465,8 @@ function _petAnimApply() {
                 if (!a || a === 'probing') continue;
             } else p._dirLoaded = dir;
             let el = _petSpriteEl(layer, p);
-            el.style.left = Math.min(96, (p._px * 100) + (_idx - 1) * 7.5) + '%';
-            el.style.top = Math.min(96, (p._py * 100) + ((_idx % 2) * 1.5)) + '%';
+            el.style.left = (p._px * 100) + '%';
+            el.style.top = (p._py * 100) + '%';
             // 動作選擇：倒地=death 末幀 hold；單次動作(attack/skill/hurt/death)播完回 walk/idle
             let act = null, f = 0;
             if (p._downed) {
