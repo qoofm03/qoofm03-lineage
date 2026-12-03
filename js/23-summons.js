@@ -376,18 +376,18 @@ const SPIRIT_DEF = {
         earth: { hp: 700, aspd: 11, dice: [2, 33], scale: 12.5 } } },
     sk_elf_summon2: { lv: 50, strong: true, mrPenBase: 20, hitLvOff: 20, dmgMult: 1.18, ele: {
         water: { hp: 1200, aspd: 13, dice: [3, 48], scale: 5.5 },
-        fire:  { hp: 1200, aspd: 11, dice: [3, 43], scale: 6.2 },
-        earth: { hp: 1000, aspd: 11, dice: [3, 40], scale: 6.6 },
-        wind:  { hp: 1500, aspd: 13, dice: [3, 42], scale: 6.3 } } }
+        fire:  { hp: 1000, aspd: 11, dice: [3, 43], scale: 6.2 },
+        earth: { hp: 1500, aspd: 11, dice: [3, 40], scale: 6.6 },
+        wind:  { hp: 1200, aspd: 13, dice: [3, 42], scale: 6.3 } } }
 };
 // 👑 精靈王（精靈精通專屬）：HP＝強力×2 循曲線·單發約強力 1.6 倍；攻擊命中後 15% 機率釋放「同屬性全體法術」（每目標約半發威力·吃魔抗/剋制）
 const SPIRIT_KING = { lv: 60, mrPenBase: 30, hitLvOff: 25, dmgMult: 1.30,
     aoe: { p: 0.15, names: { water: '冰雪暴', fire: '火風暴', wind: '龍捲風', earth: '震裂術' } },
     ele: {
         water: { hp: 2300, aspd: 13, dice: [4, 54], scale: 3.9 },
-        fire:  { hp: 2300, aspd: 11, dice: [4, 48], scale: 4.4 },
-        earth: { hp: 2000, aspd: 11, dice: [4, 45], scale: 4.6 },
-        wind:  { hp: 2500, aspd: 13, dice: [4, 48], scale: 4.4 } } };
+        fire:  { hp: 2000, aspd: 11, dice: [4, 48], scale: 4.4 },
+        earth: { hp: 2500, aspd: 11, dice: [4, 45], scale: 4.6 },
+        wind:  { hp: 2300, aspd: 13, dice: [4, 48], scale: 4.4 } } };
 const SPIRIT_ELE_ZH = { fire: '火', water: '水', wind: '風', earth: '地' };
 function _spiritSpec(skId, ele, king) {   // 實體規格（依技能/屬性/是否精靈王合併）
     const base = king ? SPIRIT_KING : (SPIRIT_DEF[skId] || SPIRIT_DEF.sk_elf_summon);

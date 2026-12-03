@@ -3,9 +3,11 @@ function isMageSummonMastered(sm, owner) {
 }
 function summonAttackCount(sm, owner) {
     owner = owner || player;
-    let cha = Math.min(60, (owner.d && owner.d.cha) || 0);
-    if(sm.kind === 'melee') return 1 + Math.floor(cha / 20);
-    // 👑 v3.2.25 精靈精通改版：不再增加精靈數量/攻擊段數（改為 召喚強力屬性精靈→精靈王·見 _elfSpiritKingOverride）
+    const rawCha = (owner.d && owner.d.cha) || 0;
+    if (isMageSummonMastered(sm, owner)) return 1 + Math.floor(Math.min(60, rawCha) / 20);
+    if (sm && (sm.skId === 'sk_elf_summon' || sm.skId === 'sk_elf_summon2')) {
+        return Math.max(1, Math.floor(rawCha / 10)); // 傭兵精靈：每 10 點魅力 1 隻份（魅力 120 = 12 隻）
+    }
     return 1;
 }
 // 👑 v3.2.26→v3.4.11 屬性精靈規格鏡像（buildSummon/refreshSummonBalance 兩處套用）：
