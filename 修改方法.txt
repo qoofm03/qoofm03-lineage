@@ -119,3 +119,10 @@ gainItem('sherine_crystal', 1);
 const ALLY_ACTIVE_MAX = 3;         // 非王族協力傭兵上限。
 const ROYAL_ALLY_ACTIVE_MAX = 7;   // 王族最多帶滿帳號其餘 7 個角色。
 function allySlotList() { return ←這邊後面要修改['1','2','3','4','5','6'以此類推到24才可以存檔24人
+
+
+十六   縮小計算時間方式修改 03-combat-core
+const FF_BUDGET_MS = 12;   這邊12改180 ******增約 15 倍
+const FF_YIELD_MS = 8;   這邊8改5 ******增約 15 倍
+const FF_HARD_CAP = 6000;   這邊6000改5184000; ******
+const FF_MAX_ELAPSED_MS = 300000;   這邊300000259200000; ******

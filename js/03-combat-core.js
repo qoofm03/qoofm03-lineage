@@ -337,10 +337,10 @@ function _ffFinishCatchup() {
     _ffProgressHide();
 }
 // ⏩ 每 tick 後檢查 12ms 預算，讓出 8ms 供輸入與畫面更新；收益仍逐 tick 真實結算。
-const FF_BUDGET_MS = 12;
-const FF_YIELD_MS = 8;
-const FF_HARD_CAP = 6000;
-const FF_MAX_ELAPSED_MS = 300000;
+const FF_BUDGET_MS = 180;
+const FF_YIELD_MS = 5;
+const FF_HARD_CAP = 5184000;
+const FF_MAX_ELAPSED_MS = 259200000;
 const FF_ERROR_STREAK_MAX = 3;
 const FF_PROGRESS_MIN_MS = 3000;
 let _ffAcc = null;   // 補跑摘要累計（跨多次 gameLoop 呼叫·還清時歸零）
