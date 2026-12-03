@@ -1005,7 +1005,7 @@ function doBianAttr(slotKey, ele) {
         if (!pool.length) return;
         let oldMagic = getAttrMagicProc(item);
         sc.cnt--; if (sc.cnt <= 0) player.inv = player.inv.filter(i => i.uid !== sc.uid);
-        if (Math.random() < 0.3) {
+        if (Math.random() < 0.5) {
             let picked = pool[Math.floor(Math.random() * pool.length)];
             let sameMagic = !!(oldMagic && oldMagic.skId === picked.skId);
             let oldStar = oldMagic ? oldMagic.star : 0;
@@ -1031,7 +1031,7 @@ function doBianAttr(slotKey, ele) {
     if (nextTier === 4 && en < 0 && !noEnhFree) { logSys('<span class="text-amber-300">武器需 +10 以上才能衝屬性第四階。</span>'); return; }   // 不消耗
     if (nextTier === 5 && en < 0 && !noEnhFree) { logSys('<span class="text-amber-300">武器需 +11 以上才能衝屬性第五階。</span>'); return; }   // 不消耗
     sc.cnt--; if (sc.cnt <= 0) player.inv = player.inv.filter(i => i.uid !== sc.uid);
-    if (Math.random() < 0.5) {   // 🎲 10% 獨立事件（純機率·可 save/load 重抽·同強化政策）
+    if (Math.random() < 1) {   // 🎲 10% 獨立事件（純機率·可 save/load 重抽·同強化政策）
         let oldMagic = getAttrMagicProc(item);
         item.attr = ATTR_ELE_PREFIX[ele] + nextTier;
         if (!same && (item.attrMagic || item.attrMagicStar)) { delete item.attrMagic; delete item.attrMagicStar; }   // 不同屬性成功→原屬性附加魔法與星級一併消失
@@ -1094,7 +1094,7 @@ function renderBianAttr(el) {
     }).join('');
     el.innerHTML = `
         <div class="flex flex-col gap-2 p-1">
-            <div class="text-slate-300 text-sm leading-relaxed">碧恩：我能將四大元素之力銘刻於你手中的武器。屬性提升成功率為 <b>50%</b>；第5階使用同屬性卷軸附加／重抽魔法的成功率為 <b>30%</b>。失敗僅消耗卷軸，武器不會消失。</div>
+            <div class="text-slate-300 text-sm leading-relaxed">碧恩：我能將四大元素之力銘刻於你手中的武器。屬性提升成功率為 <b>100%</b>；第5階使用同屬性卷軸附加／重抽魔法的成功率為 <b>50%</b>。失敗僅消耗卷軸，武器不會消失。</div>
             <div class="text-xs text-slate-400">無屬性成功→第1階；同屬性成功→提升1階（最高5階）；<b>不同屬性成功→變成該屬性第1階</b>（已解除強化等級門檻，所有武器皆可直衝第5階）。第1~5階：額外傷害/額外魔法點數 +1/+3/+5/+7/+9，一般攻擊轉為該屬性。</div>
             <div class="text-xs text-slate-400">所有武器（含遺物與自帶觸發技能武器）達第5階皆可附加魔法；成功時從該屬性5種魔法中抽選。同技能升1星並使觸發率乘上星數，最高3星；抽到不同技能則改為新技能1星。</div>
             <div class="text-xs text-slate-400">持有卷軸：<span class="c-attr-fr3">火 ${cnt('scroll_attr_fire')}</span>｜<span class="c-attr-wa3">水 ${cnt('scroll_attr_water')}</span>｜<span class="c-attr-wi3">風 ${cnt('scroll_attr_wind')}</span>｜<span class="c-attr-ea3">地 ${cnt('scroll_attr_earth')}</span></div>
