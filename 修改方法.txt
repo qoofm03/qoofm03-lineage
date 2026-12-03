@@ -137,9 +137,9 @@ const FF_HARD_CAP = 6000;   這邊6000改5184000; ******
 const FF_MAX_ELAPSED_MS = 300000;   這邊300000259200000; ******
 
 
-十七   武器屬性賦予修改   11-world-map   0.3就是1~4階30%   0.2就是5階重抽魔法20%
-if (Math.random() < 0.3)
-if (Math.random() < 0.2)
+十七   武器屬性賦予修改   11-world-map   這邊1就是1~4階100%   0.5就是5階重抽魔法50%
+if (Math.random() < 1)
+if (Math.random() < 0.5)
 以下是解除+10+11才能強化的門檻 搜索下面兩行的10.11兩個改成0即可
     if (nextTier === 4 && en < 10 &&
     if (nextTier === 5 && en < 11 &&
