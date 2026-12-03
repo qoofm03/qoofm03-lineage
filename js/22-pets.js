@@ -1456,12 +1456,13 @@ function _petAnimApply() {
                 let _gfx = (_eleZh[a.summon.ele] || '水') + '屬性精靈';
                 a.summon._clones = a.summon._clones || [];
                 while (a.summon._clones.length < _cnt) a.summon._clones.push({ uid: (a.summon.uid || 'ms') + '_' + a.summon._clones.length });
-                for (let i = 0; i < _cnt; i++) {
-                    let c = a.summon._clones[i];
-                    c.form = a.summon.form || a.summon.n; c.formGfx = _gfx; c._downed = false;
-                    if (i === 0 && a.summon._animAct) c._animAct = a.summon._animAct;
-                    outs.push(c);
-                }
+             for (let i = 0; i < _cnt; i++) {
+                 let c = a.summon._clones[i];
+                 c.form = a.summon.form || a.summon.n; c.formGfx = _gfx; c._downed = false;
+                 if (c._px == null) { c._px = 0.25 + i * 0.14; c._py = 0.62 + (i % 2) * 0.12; }
+                 if (a.summon._animAct) c._animAct = { k: a.summon._animAct.k, t: a.summon._animAct.t + i * 120 };
+                 outs.push(c);
+             }
             });
         }
         let show = _petInWild() && !(bv && bv.classList.contains('hidden'));
@@ -1482,7 +1483,7 @@ function _petAnimApply() {
                 if (!a || a === 'probing') continue;
             } else p._dirLoaded = dir;
             let el = _petSpriteEl(layer, p);
-            el.style.left = Math.min(96, (p._px * 100) + (_idx - 1) * 3.5) + '%';
+            el.style.left = Math.min(96, (p._px * 100) + (_idx - 1) * 7.5) + '%';
             el.style.top = Math.min(96, (p._py * 100) + ((_idx % 2) * 1.5)) + '%';
             // 動作選擇：倒地=death 末幀 hold；單次動作(attack/skill/hurt/death)播完回 walk/idle
             let act = null, f = 0;
