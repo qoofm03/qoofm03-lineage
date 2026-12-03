@@ -1447,6 +1447,23 @@ function _petAnimApply() {
         let outs = (typeof player !== 'undefined' && player && player.cls) ? petsOutList() : [];
         if (typeof summonRenderList === 'function') outs = outs.concat(summonRenderList());   // 🧙 v3.2.19 召喚物 v2 共用寵物圖層（同欄位協定：uid/form/_px/_py/_dir/_animAct/_downed）
         if (typeof guardRenderList === 'function') outs = outs.concat(guardRenderList());   // 🏰 城堡護衛 v2 共用寵物圖層（同欄位協定·八方向 assets/anim/<form>/d<dir>）
+        if (typeof player !== 'undefined' && player && Array.isArray(player.allies)) {
+            const _eleZh = { fire:'火', water:'水', wind:'風', earth:'地' };
+            player.allies.forEach(a => {
+                if (!a || a._downed || !a.summon || a.summon._downed) return;
+                if (a.summon.skId !== 'sk_elf_summon' && a.summon.skId !== 'sk_elf_summon2') return;
+                let _cnt = (typeof summonAttackCount === 'function') ? summonAttackCount(a.summon, a) : 1;
+                let _gfx = (_eleZh[a.summon.ele] || '水') + '屬性精靈';
+                a.summon._clones = a.summon._clones || [];
+                while (a.summon._clones.length < _cnt) a.summon._clones.push({ uid: (a.summon.uid || 'ms') + '_' + a.summon._clones.length });
+                for (let i = 0; i < _cnt; i++) {
+                    let c = a.summon._clones[i];
+                    c.form = a.summon.form || a.summon.n; c.formGfx = _gfx; c._downed = false;
+                    if (i === 0 && a.summon._animAct) c._animAct = a.summon._animAct;
+                    outs.push(c);
+                }
+            });
+        }
         let show = _petInWild() && !(bv && bv.classList.contains('hidden'));
         // 清掉不在場的
         layer.querySelectorAll('[data-pet]').forEach(el => { if (!show || !outs.some(p => p.uid === el.getAttribute('data-pet'))) el.remove(); });
