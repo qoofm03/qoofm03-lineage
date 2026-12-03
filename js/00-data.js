@@ -3366,7 +3366,7 @@ const DB = {
         "windwood": ["orc_archer", "fighter", "nm_035", "nm_003", "doberman", "floating_eye", "gnome_warrior", "wolf", "orc_mage", "stone_golem", "hobgoblin", "lizardman", "ant", "lycan", "harpy"],
         "desert": ["evil_lizard", "scorpion", "ant", "giant_ant", "lizardman", "stone_golem", "sparto", "wolf", "griffon"],
         "kent": ["orc", "goblin", "orc_archer", "gremlin", "nm_002", "侏儒", "nm_035", "nm_003", "doberman", "nm_006", "fighter", "gnome_warrior", "wolf", "stone_golem", "spider", "hobgoblin", "bear", "lycan", "ungoliant", "elder", "harpy", "ogre_warrior"],
-        "dragon_valley": ["侏儒", "nm_003", "wolf", "gnome_warrior", "sparto", "lycan", "scorpion", "harpy", "skel_sniper", "skel_guard", "dark_elf", "ogre_warrior", "skel_fighter", "arian", "wyvern", "blackelder"],
+        "dragon_valley": ["侏儒", "nm_003", "wolf", "gnome_warrior", "sparto", "lycan", "scorpion", "harpy", "skel_sniper", "skel_guard", "dark_elf", "ogre_warrior", "skel_fighter", "arian", "wyvern", "wyvern", "wyvern", "wyvern", "wyvern", "blackelder", "blackelder", "blackelder"],
         "fire_dragon": ["侏儒", "gnome_warrior", "fire_archer", "bomb_flower", "dragon_fly", "fire_warrior", "salamander", "fire_egg", "lava_golem", "ashitakio", "ifrit", "fire_beast", "phoenix"],
         "giran": ["goblin", "侏儒", "nm_006", "gnome_warrior", "hobgoblin", "bear", "lizardman", "wolf", "spider", "lycan", "ungoliant", "gaster", "bandit", "bandit_boss", "griffon", "dark_elf", "gaster_king", "fire_egg", "cyclops", "wild_panda"],
         "heine": ["croc", "spider", "bear", "lizardman", "troglodyte", "lycan", "ungoliant", "lamia", "giant_croc", "beholder", "wild_cat"],
@@ -3580,7 +3580,7 @@ const DB = {
         "antharas_nest_2": ["ant_kama_nan", "ant_kama_flame"],
         "antharas_nest_3": ["ant_kama_nan", "ant_kama_flame", "ant_earth_wild_dragon"],
         "antharas_lair":   ["ant_earth_wild_dragon"],
-        "oblivion_island": ["obli_croc", "obli_werewolf", "obli_sharlob", "obli_arian", "obli_darkelf", "obli_bear", "obli_lizardman", "obli_kasta", "obli_lamia", "obli_lycan", "obli_axetaurus", "obli_troll", "obli_ungoliant", "obli_griffon", "obli_hammertaurus", "obli_harpy", "obli_shapeshifter", "obli_bigcroc", "obli_kastaking", "obli_doro", "obli_aruba", "obli_trollking", "obli_evillizard", "obli_cyclops", "obli_wyvern", "obli_bigtaurus"]
+        "oblivion_island": ["obli_croc", "obli_werewolf", "obli_sharlob", "obli_arian", "obli_darkelf", "obli_bear", "obli_lizardman", "obli_kasta", "obli_lamia", "obli_lycan", "obli_axetaurus", "obli_troll", "obli_ungoliant", "obli_griffon", "obli_hammertaurus", "obli_harpy", "obli_shapeshifter", "obli_bigcroc", "obli_kastaking", "obli_doro", "obli_aruba", "obli_trollking", "obli_evillizard", "obli_cyclops", "obli_wyvern", "obli_wyvern", "obli_wyvern", "obli_wyvern", "obli_wyvern", "obli_wyvern", "obli_bigtaurus"]
     }
 }; // DB 結尾在這裡
 
