@@ -56,11 +56,11 @@ const SUMMON_TIERS = [
         { n: '食腐獸',   lv: 52, hp: 280, aspd: 15, ring: true, proc: [{ kind: 'poisonAll', p: 0.10, name: '噴射毒液' }] } ] },
     { reqLv: 64, div: 20, cap: 6, ringCap: 6, mobs: [
         { n: '地獄束縛犬', lv: 50, hp: 750, aspd: 15, ring: true, proc: [{ kind: 'magicAll', p: 0.10, name: '火焰噴吐', ele: 'fire' }] } ] },
-    { reqLv: 68, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.2, mobs: [
+    { reqLv: 68, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.1, mobs: [
         { n: '變形怪首領', lv: 53, hp: 1500, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.15, name: '冰裂術', ele: 'water' }, { kind: 'magic', p: 0.15, name: '烈炎術', ele: 'fire' }] } ] },
-    { reqLv: 72, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.4, mobs: [
+    { reqLv: 72, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.2, mobs: [
         { n: '巨大牛人', lv: 53, hp: 2000, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '寒冰鎚', ele: 'water', heavy: 1.6, slow: true }] } ] },
-    { reqLv: 72, reqCha: 44, div: 44, cap: 2, ringCap: 2, premium: 1.6, mobs: [
+    { reqLv: 72, reqCha: 44, div: 44, cap: 2, ringCap: 2, premium: 1.3, mobs: [
         { n: '黑豹', lv: 63, hp: 3000, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '地面震裂', ele: 'earth', heavy: 1.6, stun: true }] } ] }
 ];
 const SUMMON_NO_RING_MAX_LV = 52;   // 無戒指：固定召喚「已解鎖最高階」預設怪，上限 52 魔熊階
