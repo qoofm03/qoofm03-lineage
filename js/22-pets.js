@@ -1452,7 +1452,7 @@ function _petAnimApply() {
         layer.querySelectorAll('[data-pet]').forEach(el => { if (!show || !outs.some(p => p.uid === el.getAttribute('data-pet'))) el.remove(); });
         if (!show) return;
         let hostRect = host.getBoundingClientRect();
-        for (let p of outs) {
+        let _idx = 0; for (let p of outs) { _idx++;
             if (!p._downed) _petWanderStep(p, host, hostRect);   // 倒地/死亡殘影不再移動（v3.2.19 修：原本倒地仍會閒晃漂移）
             let dir = (p._dir != null) ? p._dir : 6;
             let gfxForm = p.formGfx || p.form;   // 👑 v3.2.25 動態別名：顯示名≠圖檔資料夾（精靈王借用強力精靈圖·強力精靈改用一般精靈圖）
@@ -1465,8 +1465,8 @@ function _petAnimApply() {
                 if (!a || a === 'probing') continue;
             } else p._dirLoaded = dir;
             let el = _petSpriteEl(layer, p);
-            el.style.left = (p._px * 100) + '%';
-            el.style.top = (p._py * 100) + '%';
+            el.style.left = Math.min(96, (p._px * 100) + (_idx - 1) * 3.5) + '%';
+            el.style.top = Math.min(96, (p._py * 100) + ((_idx % 2) * 1.5)) + '%';
             // 動作選擇：倒地=death 末幀 hold；單次動作(attack/skill/hurt/death)播完回 walk/idle
             let act = null, f = 0;
             if (p._downed) {
