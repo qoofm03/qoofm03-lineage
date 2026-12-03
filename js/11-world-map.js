@@ -1005,7 +1005,7 @@ function doBianAttr(slotKey, ele) {
         if (!pool.length) return;
         let oldMagic = getAttrMagicProc(item);
         sc.cnt--; if (sc.cnt <= 0) player.inv = player.inv.filter(i => i.uid !== sc.uid);
-        if (Math.random() < 0.2) {
+        if (Math.random() < 0.3) {
             let picked = pool[Math.floor(Math.random() * pool.length)];
             let sameMagic = !!(oldMagic && oldMagic.skId === picked.skId);
             let oldStar = oldMagic ? oldMagic.star : 0;
@@ -1031,7 +1031,7 @@ function doBianAttr(slotKey, ele) {
     if (nextTier === 4 && en < 0 && !noEnhFree) { logSys('<span class="text-amber-300">武器需 +10 以上才能衝屬性第四階。</span>'); return; }   // 不消耗
     if (nextTier === 5 && en < 0 && !noEnhFree) { logSys('<span class="text-amber-300">武器需 +11 以上才能衝屬性第五階。</span>'); return; }   // 不消耗
     sc.cnt--; if (sc.cnt <= 0) player.inv = player.inv.filter(i => i.uid !== sc.uid);
-    if (Math.random() < 0.3) {   // 🎲 10% 獨立事件（純機率·可 save/load 重抽·同強化政策）
+    if (Math.random() < 0.5) {   // 🎲 10% 獨立事件（純機率·可 save/load 重抽·同強化政策）
         let oldMagic = getAttrMagicProc(item);
         item.attr = ATTR_ELE_PREFIX[ele] + nextTier;
         if (!same && (item.attrMagic || item.attrMagicStar)) { delete item.attrMagic; delete item.attrMagicStar; }   // 不同屬性成功→原屬性附加魔法與星級一併消失
