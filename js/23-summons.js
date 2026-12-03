@@ -759,20 +759,20 @@ function renderMercSummonTeamHTML() {
     for (const a of player.allies) {
       const s = a && !a._downed && a.summon;
       if (!s || !(s.mhp > 0) || s._downed || !(s.hp > 0)) continue;
-      const hpPct = Math.max(0, Math.min(100, Math.floor(((s.hp || 0) / Math.max(1, s.mhp || 1)) * 100)));
       const isElfSpirit = (s.skId === 'sk_elf_summon' || s.skId === 'sk_elf_summon2');
       const cnt = (isElfSpirit && typeof summonAttackCount === 'function') ? Math.max(1, summonAttackCount(s, a)) : 1;
+      const dispHp = (s.hp || 0) * cnt;
+      const dispMhp = (s.mhp || 0) * cnt;
+      const hpPct = Math.max(0, Math.min(100, Math.floor((dispHp / Math.max(1, dispMhp || 1)) * 100)));
       const sName = (s.n || s.form || '召喚物').replace(/^夥伴：/, '');
-      for (let i = 0; i < cnt; i++) {
-        const label = cnt > 1 ? `${sName} #${i + 1}` : sName;
-        rows.push(`<div class="bg-slate-800/80 border border-purple-900 rounded px-2 py-1 text-xs flex items-center gap-2">
-          <span class="shrink-0 overflow-hidden text-ellipsis whitespace-nowrap" style="width:8rem;" title="${(a._allyName || '協力')}：${label}"><span class="text-emerald-300">${a._allyName || '協力'}</span>：${label}</span>
-          <div class="bar-bg flex-1 !h-3">
-            <div class="bar-fill bg-red-600" style="width:${hpPct}%;"></div>
-            <div class="bar-text text-white" style="font-size:10px;line-height:12px;">${s.hp || 0}/${s.mhp || 0}</div>
-          </div>
-        </div>`);
-      }
+      const label = cnt > 1 ? `${sName} ×${cnt}` : sName;
+      rows.push(`<div class="bg-slate-800/80 border border-purple-900 rounded px-2 py-1 text-xs flex items-center gap-2">
+        <span class="shrink-0 overflow-hidden text-ellipsis whitespace-nowrap" style="width:8rem;" title="${(a._allyName || '協力')}：${label}"><span class="text-emerald-300">${a._allyName || '協力'}</span>：${label}</span>
+        <div class="bar-bg flex-1 !h-3">
+          <div class="bar-fill bg-red-600" style="width:${hpPct}%;"></div>
+          <div class="bar-text text-white" style="font-size:10px;line-height:12px;">${dispHp}/${dispMhp}</div>
+        </div>
+      </div>`);
     }
     if (!rows.length) return '';
     return `<div class="flex items-center justify-between gap-2 pt-1 border-t border-purple-900/70">
