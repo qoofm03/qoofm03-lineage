@@ -478,7 +478,7 @@ function summonV2CastFor(skId, silent) {   // castSkill 分流入口（sk_summon
         // 動態分派：精靈王＝原「強力X屬性精靈」圖（專屬）；強力屬性精靈（無精通）與一般精靈＝「X屬性精靈」圖
         const gfx = (king ? '強力' : '') + SPIRIT_ELE_ZH[ele] + '屬性精靈';
         const cha = (player.d && player.d.cha) || 0;
-        const cnt = Math.max(1, Math.floor(cha / 10));
+        const cnt = Math.max(1, Math.floor(cha / 20));
         for (let i = 0; i < cnt; i++) {
             ents.push({ uid: uid(), skId: skId, form: form, formGfx: gfx, ele: ele, lv: spec.lv, hp: spec.hp, mhp: spec.hp, _king: king, _atkCd: 5 + i });
         }

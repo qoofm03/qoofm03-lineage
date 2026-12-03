@@ -3,9 +3,12 @@ function isMageSummonMastered(sm, owner) {
 }
 function summonAttackCount(sm, owner) {
     owner = owner || player;
-    let cha = Math.min(60, (owner.d && owner.d.cha) || 0);
+    let rawCha = (owner.d && owner.d.cha) || 0;
+    let cha = Math.min(60, rawCha);
     if(sm.kind === 'melee') return 1 + Math.floor(cha / 20);
-    // 👑 v3.2.25 精靈精通改版：不再增加精靈數量/攻擊段數（改為 召喚強力屬性精靈→精靈王·見 _elfSpiritKingOverride）
+    if(sm && (sm.skId === 'sk_elf_summon' || sm.skId === 'sk_elf_summon2')) {
+        return Math.max(1, Math.floor(rawCha / 20)); // 傭兵精靈：每 20 點魅力 1 隻（魅力 120 = 6 隻）
+    }
     return 1;
 }
 // 👑 v3.2.26→v3.4.11 屬性精靈規格鏡像（buildSummon/refreshSummonBalance 兩處套用）：
@@ -57,10 +60,13 @@ function summonAttack(sm, owner) {
     }
     // 🧝 傭兵屬性精靈保持無敵抽象實體，但攻擊完整改走玩家 v2 精靈公式：四屬性骰值/攻速、命中、裝備、MR穿透、剋制、幻覺光環及精靈王15%全體技。
     if((sm.skId === 'sk_elf_summon' || sm.skId === 'sk_elf_summon2') && typeof spiritAttackOnce === 'function') {
-        let _st = getTarget(); if(!_st) return;
         sm.form = sm.form || sm.n || '屬性精靈';
         sm._king = sm.skId === 'sk_elf_summon2' && owner.mastery === 'e_spirit';
-        spiritAttackOnce(sm, _st, owner);
+        let _cnt = summonAttackCount(sm, owner);
+        for(let i = 0; i < _cnt; i++) {
+            let _st = getTarget(); if(!_st) break;
+            spiritAttackOnce(sm, _st, owner);
+        }
         return;
     }
     let t = getTarget(); if(!t) return;
