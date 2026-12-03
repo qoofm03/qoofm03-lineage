@@ -370,24 +370,24 @@ function necroSkeletonTick() {
 //   欄位：dice=[顆數,面數]·scale=固定值除數(魅力×等級/scale·可小數)·hp/aspd 依屬性。
 const SPIRIT_DEF = {
     sk_elf_summon:  { lv: 40, strong: false, mrPenBase: 10, hitLvOff: 10, dmgMult: 1.00, ele: {
-        water: { hp: 600, aspd: 13, dice: [2, 38], scale: 11 },
-        wind:  { hp: 600, aspd: 13, dice: [2, 38], scale: 11 },
-        fire:  { hp: 500, aspd: 11, dice: [2, 33], scale: 12.5 },
-        earth: { hp: 700, aspd: 11, dice: [2, 33], scale: 12.5 } } },
+        water: { hp: 600, aspd: 16, dice: [2, 38], scale: 11 },
+        wind:  { hp: 600, aspd: 16, dice: [2, 38], scale: 11 },
+        fire:  { hp: 500, aspd: 15, dice: [2, 33], scale: 12.5 },
+        earth: { hp: 700, aspd: 15, dice: [2, 33], scale: 12.5 } } },
     sk_elf_summon2: { lv: 50, strong: true, mrPenBase: 20, hitLvOff: 20, dmgMult: 1.18, ele: {
-        water: { hp: 1200, aspd: 13, dice: [3, 48], scale: 5.5 },
-        fire:  { hp: 1000, aspd: 11, dice: [3, 43], scale: 6.2 },
-        earth: { hp: 1500, aspd: 11, dice: [3, 40], scale: 6.6 },
-        wind:  { hp: 1200, aspd: 13, dice: [3, 42], scale: 6.3 } } }
+        water: { hp: 1200, aspd: 16, dice: [3, 48], scale: 5.5 },
+        fire:  { hp: 1000, aspd: 15, dice: [3, 43], scale: 6.2 },
+        earth: { hp: 1500, aspd: 15, dice: [3, 40], scale: 6.6 },
+        wind:  { hp: 1200, aspd: 16, dice: [3, 42], scale: 6.3 } } }
 };
 // 👑 精靈王（精靈精通專屬）：HP＝強力×2 循曲線·單發約強力 1.6 倍；攻擊命中後 15% 機率釋放「同屬性全體法術」（每目標約半發威力·吃魔抗/剋制）
 const SPIRIT_KING = { lv: 60, mrPenBase: 30, hitLvOff: 25, dmgMult: 1.30,
     aoe: { p: 0.15, names: { water: '冰雪暴', fire: '火風暴', wind: '龍捲風', earth: '震裂術' } },
     ele: {
-        water: { hp: 2200, aspd: 13, dice: [4, 54], scale: 3.9 },
-        fire:  { hp: 2000, aspd: 11, dice: [4, 48], scale: 4.4 },
-        earth: { hp: 2500, aspd: 11, dice: [4, 45], scale: 4.6 },
-        wind:  { hp: 2200, aspd: 13, dice: [4, 48], scale: 4.4 } } };
+        water: { hp: 2200, aspd: 16, dice: [4, 54], scale: 3.9 },
+        fire:  { hp: 2000, aspd: 15, dice: [4, 48], scale: 4.4 },
+        earth: { hp: 2500, aspd: 15, dice: [4, 45], scale: 4.6 },
+        wind:  { hp: 2200, aspd: 16, dice: [4, 48], scale: 4.4 } } };
 const SPIRIT_ELE_ZH = { fire: '火', water: '水', wind: '風', earth: '地' };
 function _spiritSpec(skId, ele, king) {   // 實體規格（依技能/屬性/是否精靈王合併）
     const base = king ? SPIRIT_KING : (SPIRIT_DEF[skId] || SPIRIT_DEF.sk_elf_summon);
@@ -753,26 +753,32 @@ function renderSummonTeamHTML() {
 // 🧱 v3.4.51 傭兵召喚物 HP 卡（比照玩家召喚物呈現·接在其後）：v3.4.50 起傭兵召喚物無 sprite 但有血量·此為唯一血量可視化。
 //   標示「協力名·召喚物名」＋同款血條；無「重新施放」鈕（被打死由 allyMaintainBuffs 自動重施·扣該傭兵 MP）、無倒數（到期同樣自動重施）。
 function renderMercSummonTeamHTML() {
-    try {
-        if (typeof player === 'undefined' || !player || !player.allies || !player.allies.length) return '';
-        const rows = [];
-        for (const a of player.allies) {
-            const s = a && !a._downed && a.summon;
-            if (!s || !(s.mhp > 0) || s._downed || !(s.hp > 0)) continue;
-            const hpPct = Math.max(0, Math.min(100, Math.floor((s.hp || 0) / Math.max(1, s.mhp || 1) * 100)));
-            rows.push(`<div class="bg-slate-800/80 border border-purple-800 rounded px-2 py-1 text-xs flex items-center gap-2">
-                <span class="shrink-0 overflow-hidden text-ellipsis whitespace-nowrap" style="width:8rem;" title="${(a._allyName || '協力')} 的召喚物"><span class="text-emerald-300">${a._allyName || '協力'}</span><span class="text-slate-500">·</span><span class="text-purple-300 font-bold">${s.form || s.n || '召喚物'}</span></span>
-                <div class="bar-bg flex-1 !h-3">
-                    <div class="bar-fill bg-red-600" style="width:${hpPct}%;"></div>
-                    <div class="bar-text text-white" style="font-size:10px;line-height:12px;">${s.hp || 0}/${s.mhp || 0}</div>
-                </div>
-            </div>`);
-        }
-        if (!rows.length) return '';
-        return `<div class="flex items-center justify-between gap-2 pt-1 border-t border-purple-900/70">
-                <span class="text-purple-300 font-bold text-xs">傭兵召喚物（${rows.length}）</span>
-            </div>` + rows.join('');
-    } catch (e) { return ''; }
+  try {
+    if (typeof player === 'undefined' || !player || !player.allies || !player.allies.length) return '';
+    const rows = [];
+    for (const a of player.allies) {
+      const s = a && !a._downed && a.summon;
+      if (!s || !(s.mhp > 0) || s._downed || !(s.hp > 0)) continue;
+      const hpPct = Math.max(0, Math.min(100, Math.floor(((s.hp || 0) / Math.max(1, s.mhp || 1)) * 100)));
+      const isElfSpirit = (s.skId === 'sk_elf_summon' || s.skId === 'sk_elf_summon2');
+      const cnt = (isElfSpirit && typeof summonAttackCount === 'function') ? Math.max(1, summonAttackCount(s, a)) : 1;
+      const sName = (s.n || s.form || '召喚物').replace(/^夥伴：/, '');
+      for (let i = 0; i < cnt; i++) {
+        const label = cnt > 1 ? `${sName} #${i + 1}` : sName;
+        rows.push(`<div class="bg-slate-800/80 border border-purple-900 rounded px-2 py-1 text-xs flex items-center gap-2">
+          <span class="shrink-0 overflow-hidden text-ellipsis whitespace-nowrap" style="width:8rem;" title="${(a._allyName || '協力')}：${label}"><span class="text-emerald-300">${a._allyName || '協力'}</span>：${label}</span>
+          <div class="bar-bg flex-1 !h-3">
+            <div class="bar-fill bg-red-600" style="width:${hpPct}%;"></div>
+            <div class="bar-text text-white" style="font-size:10px;line-height:12px;">${s.hp || 0}/${s.mhp || 0}</div>
+          </div>
+        </div>`);
+      }
+    }
+    if (!rows.length) return '';
+    return `<div class="flex items-center justify-between gap-2 pt-1 border-t border-purple-900/70">
+      <span class="text-purple-300 font-bold text-xs">傭兵召喚物 (${rows.length})</span>
+    </div>` + rows.join('');
+  } catch (e) { return ''; }
 }
 
 function renderSummonPanel(force) {
