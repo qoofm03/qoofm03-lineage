@@ -1451,7 +1451,7 @@ function _petAnimApply() {
             const _eleZh = { fire:'火', water:'水', wind:'風', earth:'地' };
             player.allies.forEach(a => {
                 if (!a || a._downed || !a.summon || a.summon._downed) return;
-                if (a.summon.skId !== 'sk_elf_summon' && a.summon.skId !== 'sk_elf_summon2') return;
+                if (!String(a.summon.n || a.summon.form || '').includes('精靈')) return;
                 let _cnt = (typeof summonAttackCount === 'function') ? summonAttackCount(a.summon, a) : 1;
                 let _gfx = (_eleZh[a.summon.ele] || '水') + '屬性精靈';
                 a.summon._clones = a.summon._clones || [];
