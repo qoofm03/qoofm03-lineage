@@ -135,3 +135,26 @@ const FF_BUDGET_MS = 12;   這邊12改180 ******增約 15 倍
 const FF_YIELD_MS = 8;   這邊8改5 ******增約 15 倍
 const FF_HARD_CAP = 6000;   這邊6000改5184000; ******
 const FF_MAX_ELAPSED_MS = 300000;   這邊300000259200000; ******
+
+
+十七   武器屬性賦予修改   11-world-map   0.07就是1~4階7%   0.01就是5階重抽魔法1%
+if (Math.random() < 0.07)
+if (Math.random() < 0.01)
+以下是解除+10+11才能強化的門檻 搜索下面兩行的10.11兩個改成0即可
+    if (nextTier === 4 && en < 10 &&
+    if (nextTier === 5 && en < 11 &&
+讓「遺物武器」也可以賦予屬性找到下面一行並刪除：******
+if (isRelic(d)) { logSys('<span class="c-relic">遺物無法賦予屬性。</span>'); return; }
+讓「有技能的武器」也能 5 階附加屬性魔法找到這一行並刪除：******
+if (weaponHasBaseTriggeredSkill(d, item.id)) { logSys('<span class="text-amber-300">此武器無法附加魔法。</span>'); return; }
+
+
+
+
+
+
+
+
+
+
+
