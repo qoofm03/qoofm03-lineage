@@ -92,6 +92,15 @@ for(let slotN = 1; slotN <= 8; slotN++){   ←把這行的8改成24******
 reqCha: 44, fixedCount: 1, cap: 1, ringCap: 1,
 改成下面******
 reqCha: 44, div: 44, cap: 2, ringCap: 2,
+黑豹的 premium: 1.15, 後面的1.15是攻擊傷害與血量等倍率+15% ******
+const SPIRIT_DEF = {   這邊 是精靈修改屬性.sk_elf_summon:普通精靈sk_elf_summon2:強力精靈******
+const SPIRIT_KING   這邊是精通召喚增強的精靈王******
+下面是修改召喚精靈的數量魅力10/隻 搜索 SPIRIT_ELE_ZH[ele] + '屬性精靈';   下面新增以下五行文字
+        const cha = (player.d && player.d.cha) || 0;
+        const cnt = Math.max(1, Math.floor(cha / 10)); // 每 10 點魅力 1 隻（魅力120 = 12隻）
+        for (let i = 0; i < cnt; i++) {
+            ents.push({ id: uid(), skId: skId, form: form, formGfx: gfx, ele: ele, lv: spec.lv, hp: spec.hp, mhp: spec.hp, king: king, atkCd: 5 + i });
+        }
 
 
 十二   萬能藥上限修改 08-items-equip 把上限60都改成120 共8處

@@ -56,11 +56,11 @@ const SUMMON_TIERS = [
         { n: '食腐獸',   lv: 52, hp: 280, aspd: 15, ring: true, proc: [{ kind: 'poisonAll', p: 0.10, name: '噴射毒液' }] } ] },
     { reqLv: 64, div: 20, cap: 6, ringCap: 6, mobs: [
         { n: '地獄束縛犬', lv: 50, hp: 750, aspd: 15, ring: true, proc: [{ kind: 'magicAll', p: 0.10, name: '火焰噴吐', ele: 'fire' }] } ] },
-    { reqLv: 68, reqCha: 36, div: 36, cap: 3, ringCap: 3, mobs: [
+    { reqLv: 68, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.2, mobs: [
         { n: '變形怪首領', lv: 53, hp: 800, aspd: 17, ring: true, proc: [{ kind: 'magic', p: 0.15, name: '冰裂術', ele: 'water' }, { kind: 'magic', p: 0.15, name: '烈炎術', ele: 'fire' }] } ] },
-    { reqLv: 72, reqCha: 36, div: 36, cap: 3, ringCap: 3, mobs: [
+    { reqLv: 72, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.4, mobs: [
         { n: '巨大牛人', lv: 53, hp: 1000, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '寒冰鎚', ele: 'water', heavy: 1.6, slow: true }] } ] },
-    { reqLv: 72, reqCha: 44, div: 44, cap: 2, ringCap: 2, premium: 1.15, mobs: [
+    { reqLv: 72, reqCha: 44, div: 44, cap: 2, ringCap: 2, premium: 1.6, mobs: [
         { n: '黑豹', lv: 63, hp: 2000, aspd: 22, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '地面震裂', ele: 'earth', heavy: 1.6, stun: true }] } ] }
 ];
 const SUMMON_NO_RING_MAX_LV = 52;   // 無戒指：固定召喚「已解鎖最高階」預設怪，上限 52 魔熊階
@@ -477,7 +477,11 @@ function summonV2CastFor(skId, silent) {   // castSkill 分流入口（sk_summon
         const form = _spiritFormName(skId, ele);
         // 動態分派：精靈王＝原「強力X屬性精靈」圖（專屬）；強力屬性精靈（無精通）與一般精靈＝「X屬性精靈」圖
         const gfx = (king ? '強力' : '') + SPIRIT_ELE_ZH[ele] + '屬性精靈';
-        ents.push({ uid: uid(), skId: skId, form: form, formGfx: gfx, ele: ele, lv: spec.lv, hp: spec.hp, mhp: spec.hp, _king: king, _atkCd: 5 });
+        const cha = (player.d && player.d.cha) || 0;
+        const cnt = Math.max(1, Math.floor(cha / 10)); // 每 10 點魅力 1 隻（魅力120 = 12隻）
+        for (let i = 0; i < cnt; i++) {
+            ents.push({ id: uid(), skId: skId, form: form, formGfx: gfx, ele: ele, lv: spec.lv, hp: spec.hp, mhp: spec.hp, king: king, atkCd: 5 + i });
+        }
         castMsg = king
             ? `精靈之力在你的精通下昇華——你召喚了 <span class="text-purple-300 font-bold">${form}</span>！`
             : `你召喚了 <span class="text-purple-300">${form}</span>。`;
