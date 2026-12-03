@@ -3366,7 +3366,7 @@ const DB = {
         "windwood": ["orc_archer", "fighter", "nm_035", "nm_003", "doberman", "floating_eye", "gnome_warrior", "wolf", "orc_mage", "stone_golem", "hobgoblin", "lizardman", "ant", "lycan", "harpy"],
         "desert": ["evil_lizard", "scorpion", "ant", "giant_ant", "lizardman", "stone_golem", "sparto", "wolf", "griffon"],
         "kent": ["orc", "goblin", "orc_archer", "gremlin", "nm_002", "侏儒", "nm_035", "nm_003", "doberman", "nm_006", "fighter", "gnome_warrior", "wolf", "stone_golem", "spider", "hobgoblin", "bear", "lycan", "ungoliant", "elder", "harpy", "ogre_warrior"],
-        "dragon_valley": ["侏儒", "nm_003", "wolf", "gnome_warrior", "sparto", "lycan", "scorpion", "harpy", "skel_sniper", "skel_guard", "dark_elf", "ogre_warrior", "skel_fighter", "arian", "wyvern", "wyvern", "wyvern", "wyvern", "wyvern", "blackelder", "blackelder", "blackelder"],
+        "dragon_valley": ["侏儒", "nm_003", "wolf", "gnome_warrior", "sparto", "lycan", "scorpion", "harpy", "skel_sniper", "skel_guard", "dark_elf", "ogre_warrior", "skel_fighter", "arian", "wyvern", "blackelder"],
         "fire_dragon": ["侏儒", "gnome_warrior", "fire_archer", "bomb_flower", "dragon_fly", "fire_warrior", "salamander", "fire_egg", "lava_golem", "ashitakio", "ifrit", "fire_beast", "phoenix"],
         "giran": ["goblin", "侏儒", "nm_006", "gnome_warrior", "hobgoblin", "bear", "lizardman", "wolf", "spider", "lycan", "ungoliant", "gaster", "bandit", "bandit_boss", "griffon", "dark_elf", "gaster_king", "fire_egg", "cyclops", "wild_panda"],
         "heine": ["croc", "spider", "bear", "lizardman", "troglodyte", "lycan", "ungoliant", "lamia", "giant_croc", "beholder", "wild_cat"],
