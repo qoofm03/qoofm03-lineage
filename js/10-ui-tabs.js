@@ -2574,7 +2574,7 @@ function toggleAutoBossTeleport(checked) {
     if (typeof saveGame === 'function') saveGame();
     if (typeof logSys === 'function') {
         logSys(checked
-            ? '<span class="text-cyan-300 font-bold">💍 已開啟「傳送控制戒指自動找 BOSS」（無 BOSS 時每 3 秒自動瞬移，遇王即停）。</span>'
+            ? '<span class="text-cyan-300 font-bold">💍 已開啟「傳送控制戒指自動找 BOSS」（無 BOSS 時每 5 秒自動瞬移，遇王即停）。</span>'
             : '<span class="text-slate-400">💍 已關閉「傳送控制戒指自動找 BOSS」。</span>');
     }
 }
@@ -2608,7 +2608,7 @@ function renderInGameTradToggle() {
             <input type="checkbox" id="chk-auto-buy-bosstp" class="w-3.5 h-3.5 accent-cyan-500" ${player.autoBuyBossTp !== false ? 'checked' : ''} onchange="player.autoBuyBossTp=this.checked; if(typeof saveGame==='function') saveGame();">
             <span>🛒 瞬間移動卷軸不足時自動購買（每次補貨 100 張）</span>
         </label>
-        <div class="text-xs text-cyan-300/80 mt-1">野外／地監若場上沒有 BOSS，每 3 秒自動使用瞬間移動卷軸（或傳送術）刷新怪物，發現 BOSS 自動停下攻擊。</div>
+        <div class="text-xs text-cyan-300/80 mt-1">野外／地監若場上沒有 BOSS，每 5 秒自動使用瞬間移動卷軸（或傳送術）刷新怪物，發現 BOSS 自動停下攻擊。</div>
     </div>`;
 }
 

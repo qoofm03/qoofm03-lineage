@@ -685,8 +685,8 @@ function tick() {
         if(_buffEnded) calcStats();   // 到期重算（變身還原、技能加成移除等）
         if(canAct) autoActions();   // 🆕 v2.6.28 硬控中(石化/冰凍/暈眩/麻痺/沉睡)不再自救淨化；改由自由隊員(玩家/傭兵)幫全隊解除（team dispel）
     }
-    // 💍 傳送控制戒指自動找 BOSS（每 3 秒 = 30 ticks 檢查一次）
-    if (canAct && player.autoBossTeleport && state.ticks % 30 === 0) {
+    // 💍 傳送控制戒指自動找 BOSS（每次瞬移後間隔 5 秒 = 50 ticks 再檢查）
+    if (canAct && player.autoBossTeleport && (state.ticks - (state._lastBossTpTick || 0)) >= 50) {
         let cur = mapState.current;
         let blocked = !cur || cur.startsWith('town_')
             || (typeof PURE_BOSS_MAPS !== 'undefined' && PURE_BOSS_MAPS.includes(cur))
@@ -700,9 +700,9 @@ function tick() {
                 logSys('<span class="text-amber-300">💍 未偵測到傳送控制戒指，已自動關閉「自動找 BOSS」。</span>');
             } else {
                 let hasBoss = Array.isArray(mapState.mobs) && mapState.mobs.some(m => m && m.boss && m.curHp > 0 && !m._dead);
-                let waitingSpawn = Array.isArray(mapState.spawnAt) && mapState.spawnAt.some(t => t != null);
-                // 場上已刷出怪物且沒有任何 BOSS（剛進地圖還在等第一波怪出來時先不飛，等怪出來沒王才飛）
-                if (!hasBoss && !waitingSpawn) {
+                let hasAnyMob = Array.isArray(mapState.mobs) && mapState.mobs.some(m => m && !m._dead);
+                // 場上已刷出怪物且沒有任何 BOSS（剛進地圖或剛飛完還沒生出第一隻怪時先等怪出來）
+                if (!hasBoss && hasAnyMob) {
                     let tpScroll = player.inv && player.inv.find(i => i.id === 'scroll_teleport' && (i.cnt || 1) > 0);
                     // 🛒 瞬間移動卷軸不足時自動購買（預設開啟，除非在設定頁手動取消勾選）
                     if (!tpScroll && player.autoBuyBossTp !== false && typeof gainItem === 'function') {
@@ -719,9 +719,11 @@ function tick() {
                     }
                     let canCastTp = player.skills && player.skills.includes('sk_teleport') && (player.mp || 0) >= 10 && !(player.statuses && (player.statuses.silence > 0 || player.statuses.magicseal > 0));
                     if (tpScroll && typeof useItem === 'function') {
+                        state._lastBossTpTick = state.ticks;
                         useItem(tpScroll.uid, true);
                         logCombat('<span class="text-cyan-300">💍【傳戒找王】未發現 BOSS，自動使用瞬間移動卷軸刷新地圖…</span>', 'player-special');
                     } else if (canCastTp && typeof doTeleport === 'function') {
+                        state._lastBossTpTick = state.ticks;
                         player.mp -= 10;
                         doTeleport(false);
                         logCombat('<span class="text-cyan-300">💍【傳戒找王】未發現 BOSS，自動施放傳送術刷新地圖…</span>', 'player-special');
