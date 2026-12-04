@@ -234,8 +234,22 @@ function gameLoop() {
     //    state.ff＝全域補跑閘（VFX/動畫/音效/日誌/逐次重繪與存檔全部受抑制）；ffSmall 保留相容但固定 false。
     if (!_ffAcc) {
         if (typeof resetCatchupGainItemIndex === 'function') resetCatchupGainItemIndex();
-        _ffAcc = { t0: Date.now(), ticks: 0, gold: (player.gold || 0), invStart: _ffInventoryCounts() };   // ⏩ 整段補跑只在起點與終點各掃一次背包
-        try { if (typeof _vfxClearAll === 'function') _vfxClearAll(); } catch (e) {}   // 補跑只保留最終收益，立即釋放尚未播完的戰鬥特效
+        _ffAcc = {
+            t0: Date.now(),
+            ticks: 0,
+            gold: (player.gold || 0),
+            invStart: _ffInventoryCounts(),
+            expStart: _ffExpProgress(),
+            allyExpStart: (player.allies || []).map(a => a ? _ffAllyProgress(a) : 0),
+            petExpStart: _ffPetProgressSum()
+        };
+        try { if (typeof _vfxClearAll === 'function') _vfxClearAll(); } catch (e) {}
+    }
+    // ⚡ 離線超過 10 分鐘時：真實模擬滿 2.5 分鐘(1500 ticks)測出實際效率後，剩餘時間直接按倍率瞬間換算，免苦等
+    if (!_hidden && !player.dead && _ffAcc.ticks >= 1500 && (_tickDebt >= 45000 || _ffAcc.forceSkip)) {
+        _ffFastCompress();
+        _ffFinishCatchup();
+        return;
     }
     // 長補跑先讓瀏覽器畫出進度提示再開始重運算；只做一次，不增加每批額外等待。
     if (!_hidden && !_ffAcc.progressPrimed && (_ffAcc.ticks * TICK_MS + _tickDebt) >= FF_PROGRESS_MIN_MS) {
@@ -348,6 +362,85 @@ let _ffErrorStreak = 0;
 let _ffResumeTimer = null;
 let _ffProgressEl = null;
 
+function _ffFastCompress() {
+    if (!_ffAcc || _ffAcc.ticks <= 0 || _tickDebt < TICK_MS) return;
+    let remTicks = Math.floor(_tickDebt / TICK_MS);
+    if (remTicks <= 0) return;
+    let mult = remTicks / _ffAcc.ticks;
+    try {
+        // 1. 按實測淨收益倍率結算金幣
+        let goldDiff = (player.gold || 0) - (_ffAcc.gold || 0);
+        if (goldDiff > 0) player.gold += Math.floor(goldDiff * mult);
+        else if (goldDiff < 0) player.gold = Math.max(0, player.gold + Math.floor(goldDiff * mult));
+
+        // 2. 按實測淨變化結算掉落物品（含傳統模式 +1~+12）與消耗品扣除
+        let invNow = _ffInventoryCounts();
+        let allIds = new Set([...Object.keys(_ffAcc.invStart || {}), ...Object.keys(invNow)]);
+        allIds.forEach(id => {
+            let diff = (invNow[id] || 0) - ((_ffAcc.invStart || {})[id] || 0);
+            let d = (typeof DB !== 'undefined' && DB.items) ? DB.items[id] : null;
+            if (!d) return;
+            if (diff > 0 && typeof gainItem === 'function') {
+                let extraQty = Math.floor(diff * mult);
+                if (extraQty > 0) {
+                    let isEquip = !d.isArrow && (d.type === 'wpn' || d.type === 'arm' || d.type === 'acc');
+                    if (isEquip) {
+                        let capQty = Math.min(extraQty, 200);
+                        for (let q = 0; q < capQty; q++) gainItem(id, 1, false, true);
+                    } else {
+                        gainItem(id, extraQty, false, true);
+                    }
+                }
+            } else if (diff < 0) {
+                let needDeduct = Math.floor(Math.abs(diff) * mult);
+                if (needDeduct > 0 && Array.isArray(player.inv)) {
+                    for (let k = player.inv.length - 1; k >= 0 && needDeduct > 0; k--) {
+                        let it = player.inv[k];
+                        if (it && it.id === id && !it.lock) {
+                            let take = Math.min(it.cnt || 1, needDeduct);
+                            it.cnt -= take;
+                            needDeduct -= take;
+                            if (it.cnt <= 0) player.inv.splice(k, 1);
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. 按實測效率結算玩家、傭兵與寵物經驗值
+        let expDiff = _ffExpProgress() - (_ffAcc.expStart || 0);
+        if (expDiff > 0) {
+            let addExp = Math.floor(expDiff * mult);
+            if (typeof gainExp === 'function') gainExp(addExp);
+            else player.exp = (player.exp || 0) + addExp;
+        }
+        if (Array.isArray(player.allies) && Array.isArray(_ffAcc.allyExpStart)) {
+            player.allies.forEach((a, idx) => {
+                if (!a) return;
+                let aDiff = _ffAllyProgress(a) - (_ffAcc.allyExpStart[idx] || 0);
+                if (aDiff > 0) a.exp = (a.exp || 0) + Math.floor(aDiff * mult);
+            });
+        }
+        let petDiff = _ffPetProgressSum() - (_ffAcc.petExpStart || 0);
+        if (petDiff > 0 && typeof petsOutList === 'function') {
+            let outPets = petsOutList().filter(p => p && !p._downed);
+            if (outPets.length > 0) {
+                let perPet = Math.floor((petDiff * mult) / outPets.length);
+                outPets.forEach(p => {
+                    if (typeof petGainExp === 'function') petGainExp(p, perPet);
+                    else p.exp = (p.exp || 0) + perPet;
+                });
+            }
+        }
+    } catch (e) { console.warn('_ffFastCompress', e); }
+    _ffAcc.ticks += remTicks;
+    _tickDebt = 0;
+}
+
+function skipCatchupNow() {
+    if (_ffAcc) _ffAcc.forceSkip = true;
+}
+
 function _ffProgressEnsure() {
     if (typeof document === 'undefined' || !document.body) return null;
     if (_ffProgressEl && _ffProgressEl.isConnected) return _ffProgressEl;
@@ -356,7 +449,7 @@ function _ffProgressEnsure() {
         style.id = 'ff-progress-style';
         style.textContent = `
             @keyframes ffProgressSpin { to { transform: rotate(360deg); } }
-            #ff-progress-indicator { position:fixed; left:50%; bottom:max(18px, env(safe-area-inset-bottom)); z-index:90; width:min(360px, calc(100vw - 28px)); transform:translate(-50%, 12px); opacity:0; pointer-events:none; transition:opacity .16s ease, transform .16s ease; padding:10px 12px; border:1px solid rgba(180,140,62,.72); border-radius:6px; color:#f5e7bd; background:rgba(20,18,24,.94); box-shadow:0 6px 22px rgba(0,0,0,.5); font-size:14px; }
+            #ff-progress-indicator { position:fixed; left:50%; bottom:max(18px, env(safe-area-inset-bottom)); z-index:90; width:min(400px, calc(100vw - 28px)); transform:translate(-50%, 12px); opacity:0; pointer-events:auto; transition:opacity .16s ease, transform .16s ease; padding:10px 12px; border:1px solid rgba(180,140,62,.72); border-radius:6px; color:#f5e7bd; background:rgba(20,18,24,.94); box-shadow:0 6px 22px rgba(0,0,0,.5); font-size:14px; }
             #ff-progress-indicator.is-visible { opacity:1; transform:translate(-50%, 0); }
             #ff-progress-indicator .ff-progress-head { display:flex; align-items:center; gap:9px; min-width:0; }
             #ff-progress-indicator .ff-progress-spinner { width:16px; height:16px; flex:0 0 16px; border:2px solid rgba(245,231,189,.28); border-top-color:#e5bd63; border-radius:50%; animation:ffProgressSpin .75s linear infinite; }
@@ -373,7 +466,7 @@ function _ffProgressEnsure() {
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     el.setAttribute('aria-atomic', 'true');
-    el.innerHTML = '<div class="ff-progress-head"><span class="ff-progress-spinner" aria-hidden="true"></span><span class="ff-progress-title">補跑中</span><span class="ff-progress-percent">0%</span></div><div class="ff-progress-track"><div class="ff-progress-fill"></div></div>';
+    el.innerHTML = '<div class="ff-progress-head"><span class="ff-progress-spinner" aria-hidden="true"></span><span class="ff-progress-title">補跑中</span><span class="ff-progress-percent">0%</span><button type="button" onclick="skipCatchupNow()" style="margin-left:6px;padding:2px 8px;font-size:12px;font-weight:bold;background:#92400e;border:1px solid #f59e0b;border-radius:4px;color:#fde68a;cursor:pointer;">立即完成</button></div><div class="ff-progress-track"><div class="ff-progress-fill"></div></div>';
     document.body.appendChild(el);
     _ffProgressEl = el;
     return el;
