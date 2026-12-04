@@ -433,6 +433,12 @@ function resetCatchupForRoleSwitch() {
         state.inTick = false;
     }
 }
+function triggerOfflineCatchup(elapsedMs) {
+    if (!Number.isFinite(elapsedMs) || elapsedMs < 3000) return;
+    _tickDebt = Math.min(FF_MAX_ELAPSED_MS, (_tickDebt || 0) + elapsedMs);
+    _loopLast = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    _ffScheduleNext();
+}
 function _ffInventoryCounts() {
     let counts = {};
     try { (player.inv || []).forEach(i => { counts[i.id] = (counts[i.id] || 0) + (Number(i.cnt) || 0); }); } catch (e) {}
@@ -678,6 +684,52 @@ function tick() {
         if(player._waterVitalCd > 0) player._waterVitalCd--;   // 🔧 水之元氣：觸發後 7 秒冷卻（每秒遞減）
         if(_buffEnded) calcStats();   // 到期重算（變身還原、技能加成移除等）
         if(canAct) autoActions();   // 🆕 v2.6.28 硬控中(石化/冰凍/暈眩/麻痺/沉睡)不再自救淨化；改由自由隊員(玩家/傭兵)幫全隊解除（team dispel）
+    }
+    // 💍 傳送控制戒指自動找 BOSS（每 3 秒 = 30 ticks 檢查一次）
+    if (canAct && player.autoBossTeleport && state.ticks % 30 === 0) {
+        let cur = mapState.current;
+        let blocked = !cur || cur.startsWith('town_')
+            || (typeof PURE_BOSS_MAPS !== 'undefined' && PURE_BOSS_MAPS.includes(cur))
+            || (typeof KING_ROOMS !== 'undefined' && KING_ROOMS[cur])
+            || (typeof isSiegeArea === 'function' && isSiegeArea(cur))
+            || (typeof prideTeleportBlocked === 'function' && prideTeleportBlocked())
+            || state.oblivion || state.antharas || state.riftRun;
+        if (!blocked) {
+            if (typeof hasTeleportControlRing === 'function' && !hasTeleportControlRing()) {
+                player.autoBossTeleport = false;
+                logSys('<span class="text-amber-300">💍 未偵測到傳送控制戒指，已自動關閉「自動找 BOSS」。</span>');
+            } else {
+                let hasBoss = Array.isArray(mapState.mobs) && mapState.mobs.some(m => m && m.boss && m.curHp > 0 && !m._dead);
+                let waitingSpawn = Array.isArray(mapState.spawnAt) && mapState.spawnAt.some(t => t != null);
+                // 場上已刷出怪物且沒有任何 BOSS（剛進地圖還在等第一波怪出來時先不飛，等怪出來沒王才飛）
+                if (!hasBoss && !waitingSpawn) {
+                    let tpScroll = player.inv && player.inv.find(i => i.id === 'scroll_teleport' && (i.cnt || 1) > 0);
+                    // 🛒 瞬間移動卷軸不足時自動購買（預設開啟，除非在設定頁手動取消勾選）
+                    if (!tpScroll && player.autoBuyBossTp !== false && typeof gainItem === 'function') {
+                        let baseP = (typeof DB !== 'undefined' && DB.items && DB.items.scroll_teleport && DB.items.scroll_teleport.p) || 100;
+                        let unitCost = (typeof shopPrice === 'function') ? shopPrice(baseP) : baseP;
+                        let buyQty = Math.min(100, Math.floor((player.gold || 0) / Math.max(1, unitCost)));
+                        if (buyQty > 0) {
+                            player.gold -= unitCost * buyQty;
+                            gainItem('scroll_teleport', buyQty, true, true);
+                            tpScroll = player.inv && player.inv.find(i => i.id === 'scroll_teleport' && (i.cnt || 1) > 0);
+                            logSys(`<span class="text-cyan-300">🛒【傳戒找王】瞬間移動卷軸不足，自動花費 ${(unitCost * buyQty).toLocaleString()} 金幣購買 ${buyQty} 張。</span>`);
+                            if (typeof updateUI === 'function') updateUI();
+                        }
+                    }
+                    let canCastTp = player.skills && player.skills.includes('sk_teleport') && (player.mp || 0) >= 10 && !(player.statuses && (player.statuses.silence > 0 || player.statuses.magicseal > 0));
+                    if (tpScroll && typeof useItem === 'function') {
+                        useItem(tpScroll.uid, true);
+                        logCombat('<span class="text-cyan-300">💍【傳戒找王】未發現 BOSS，自動使用瞬間移動卷軸刷新地圖…</span>', 'player-special');
+                    } else if (canCastTp && typeof doTeleport === 'function') {
+                        player.mp -= 10;
+                        doTeleport(false);
+                        logCombat('<span class="text-cyan-300">💍【傳戒找王】未發現 BOSS，自動施放傳送術刷新地圖…</span>', 'player-special');
+                        if (typeof updateUI === 'function') updateUI();
+                    }
+                }
+            }
+        }
     }
 
     // === 出怪判定：以邏輯 tick (state.ticks) 為準，與主迴圈時間補跑同步 ===

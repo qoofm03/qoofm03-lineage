@@ -319,17 +319,42 @@ function migrateSaves(){
 // 🗑️ v3.7.94 用戶指定移除離線掛機（js/27 整檔刪除）：登入畫面的「掛機中」徽章、離線收益明細與其
 //    checkpoint 資料源（_slotOfflineStatusNow／_slotOfflineDuration／savedHunt／offlineId）一併移除。
 //    這個位置現在只剩「擔任傭兵」徽章，故 meta 縮到 mercEmployerOfSlot 需要的最小身分欄位。
+function _offlineAllowedMap(mapId){
+    if(!mapId || mapId.startsWith('town_')) return false;
+    if(['rift_battle', 'arena_pvp', 'antaras_lair', 'fafurion_lair', 'valakas_lair', 'cursed_dark_elf_sanctuary', 'collapsed_elder_council_hall'].includes(mapId)) return false;
+    if(typeof KING_ROOMS !== 'undefined' && KING_ROOMS[mapId]) return false;
+    if(typeof isSiegeArea === 'function' && isSiegeArea(mapId)) return false;
+    return true;
+}
+
+function _formatOfflineDur(ms){
+    let sec = Math.max(0, Math.floor(ms / 1000));
+    if(sec < 60) return sec + ' 秒';
+    let min = Math.floor(sec / 60);
+    if(min < 60) return min + ' 分鐘';
+    let hr = Math.floor(min / 60);
+    let remMin = min % 60;
+    return hr + ' 小時' + (remMin > 0 ? ' ' + remMin + ' 分' : '');
+}
+
+function _slotOfflineHtml(sum){
+    if(!sum || !sum.savedAt || !_offlineAllowedMap(sum.savedMap)) return '';
+    let elapsed = Math.max(0, Date.now() - sum.savedAt);
+    let mapName = (typeof mapDisplayName === 'function' ? mapDisplayName(sum.savedMap) : null) || sum.savedMap;
+    return `<div class="offline-slot-badge" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(15,23,42,0.88);border:1px solid #38bdf8;border-radius:5px;padding:2px 8px;text-align:center;pointer-events:none;white-space:nowrap;line-height:1.25;">`
+        + `<div style="color:#e0f2fe;font-size:11px;font-weight:bold;">${loadEsc(mapName)}</div>`
+        + `<div style="color:#7dd3fc;font-size:11px;">🕒 ${_formatOfflineDur(elapsed)}</div>`
+        + `</div>`;
+}
+
 function _slotBadgeMeta(n, sum){
     if(!sum) return null;
-    // 🧑‍🤝‍🧑 v3.7.85 「擔任傭兵」徽章：僱傭關係會變·每次刷新現查·不快取結果
-    return { slot: n, mercWho: { cls: sum.rawCls, name: sum.name, enSeed: sum.enSeed, classic: !!sum.classic } };
+    return { slot: n, mercWho: { cls: sum.rawCls, name: sum.name, enSeed: sum.enSeed, classic: !!sum.classic }, sum: sum };
 }
-// 🧑‍🤝‍🧑 v3.7.85 該存檔位角色是否正受僱為別人的傭兵（受僱＝只能待安全區）
 function _slotPartyStatusNow(meta){
     if(!meta || !meta.mercWho || typeof mercEmployerOfSlot !== 'function') return null;
     try { return mercEmployerOfSlot(meta.slot, meta.mercWho); } catch(e){ return null; }
 }
-// 立繪頭頂置中的單行徽章。class 名沿用 `.load-slot-badge`＋紫色 `.load-badge-party`（v3.7.94 由 .load-offline-* 更名）。
 function _slotBadgeHtml(party){
     if(!party) return '';
     return `<span class="load-slot-status"><span class="load-slot-badge load-badge-party"><strong>擔任傭兵</strong></span></span>`;
@@ -347,8 +372,11 @@ function _summaryFromRaw(s){
             lv: p.lv || 1,
             gold: p.gold || 0,
             classic: !!p.classicMode,
+            traditional: !!p.traditionalMode,
             avatar: p.avatar || null,
             enSeed: p.enSeed || '',
+            savedAt: d.savedAt || 0,
+            savedMap: (d.ms && d.ms.current) || '',
             roleFp: _roleFingerprint(p),
             pledge: (typeof clanNameForPlayer === 'function' ? clanNameForPlayer(p) : '') || '',
             hp: p.hp || 0,
@@ -439,13 +467,20 @@ setInterval(function(){
     let grid = document.getElementById('load-slot-grid');
     if(!grid) return;
     grid.querySelectorAll('.load-slot-card[data-slot]').forEach(btn => {
-        let party = _slotPartyStatusNow(_loadSlotMeta[Number(btn.getAttribute('data-slot'))]);
+        let meta = _loadSlotMeta[Number(btn.getAttribute('data-slot'))];
+        let party = _slotPartyStatusNow(meta);
         let old = btn.querySelector('.load-slot-status');
         if(party){
             let html = _slotBadgeHtml(party);
             if(old) old.outerHTML = html;
             else btn.insertAdjacentHTML('beforeend', html);
         } else if(old) old.remove();
+        let oldOff = btn.querySelector('.offline-slot-badge');
+        let offHtml = meta && meta.sum ? _slotOfflineHtml(meta.sum) : '';
+        if(offHtml){
+            if(oldOff) oldOff.outerHTML = offHtml;
+            else btn.insertAdjacentHTML('beforeend', offHtml);
+        } else if(oldOff) oldOff.remove();
     });
 }, 2000);
 // 💾 v3.7.94 關頁／切背景的最終存檔。
@@ -973,12 +1008,28 @@ function returnToCharacterSelect(){
     try { if(typeof _bgmTick === 'function') { _bgmScene = null; _bgmTick(); } } catch(e) {}
     return true;
 }
+function toggleSlotTraditionalMode(slot, checked, ev){
+    if(ev) ev.stopPropagation();
+    try {
+        let key = 'lineage_idle_save_' + slot;
+        let u = _saveUnwrap(_lzGet(key));
+        if(!u || !u.payload) return;
+        let d = JSON.parse(u.payload);
+        if(!d || !d.p) return;
+        d.p.traditionalMode = !!checked;
+        _lzSet(key, _saveWrap(JSON.stringify(d)));
+    } catch(e){ console.warn('toggleSlotTraditionalMode', e); }
+}
+
 function renderLoadSelect(){
     const grid = document.getElementById('load-slot-grid');
     if(!grid) return;
+    grid.style.position = 'relative';
     let html = '';
+    let tradOverlayHtml = '';
     const start = _loadPage * 4 + 1;
-    for(let n = start; n <= start + 3; n++){
+    for(let idx = 0; idx < 4; idx++){
+        const n = start + idx;
         const sum = slotSummary(n);
         const key = loadStartKeyFromSummary(sum);
         const selected = n === _loadSelectedSlot;
@@ -986,12 +1037,17 @@ function renderLoadSelect(){
         const frame = loadFirstFrame(key);
         _loadSlotMeta[n] = _slotBadgeMeta(n, sum);
         const title = sum ? `角色 ${n} ${sum.cls} Lv.${sum.lv}` : `角色 ${n} 空`;
-        html += `<button type="button" onclick="loadSelectSlot(${n})" data-slot="${n}" data-key="${key}" class="load-slot-card ${selected ? 'selected' : ''} ${empty ? 'empty' : 'filled'}" title="${loadEsc(title)}">`
+        html += `<button type="button" onclick="loadSelectSlot(${n})" data-slot="${n}" data-key="${key}" class="load-slot-card ${selected ? 'selected' : ''} ${empty ? 'empty' : 'filled'}" style="position:relative;" title="${loadEsc(title)}">`
             + `<img src="${loadFrameSrc(key, frame)}" alt="${loadEsc(title)}" draggable="false">`
             + _slotBadgeHtml(_slotPartyStatusNow(_loadSlotMeta[n]))
+            + _slotOfflineHtml(sum)
             + `</button>`;
+        if(!empty){
+            const leftPct = 12.5 + idx * 25;
+            tradOverlayHtml += `<div onclick="event.stopPropagation(); let cb=this.querySelector('input'); cb.checked=!cb.checked; toggleSlotTraditionalMode(${n}, cb.checked, event);" style="position:absolute;top:52px;left:${leftPct}%;transform:translateX(-50%);z-index:99999;white-space:nowrap;background:rgba(15,23,42,0.92);border:1px solid #f59e0b;border-radius:4px;padding:3px 9px;font-size:12px;color:#fde68a;display:flex;align-items:center;gap:5px;cursor:pointer;user-select:none;pointer-events:auto;" title="開啟後打到/製作/潘朵拉來的裝備自帶隨機強化值+1~+12"><input type="checkbox" ${sum.traditional ? 'checked' : ''} onclick="event.stopPropagation();" onchange="toggleSlotTraditionalMode(${n}, this.checked, event)" style="accent-color:#f59e0b;cursor:pointer;margin:0;"><span>傳統模式</span></div>`;
+        }
     }
-    grid.innerHTML = html;
+    grid.innerHTML = html + tradOverlayHtml;
     const selectedSum = slotSummary(_loadSelectedSlot);
     const selectedKey = loadStartKeyFromSummary(selectedSum);
     _loadAnimState.key = selectedKey;
@@ -1568,7 +1624,7 @@ function saveStateJson() {
         delete savedMob._ironGuardTaunt;
         return savedMob;
     }) };
-    return JSON.stringify({ v: SAVE_VERSION, p: savedPlayer, ms: savedMap, ticks: state.ticks });
+    return JSON.stringify({ v: SAVE_VERSION, p: savedPlayer, ms: savedMap, ticks: state.ticks, savedAt: Date.now() });
 }
 // 🤝 v3.8.2 受僱中角色「經驗只增不減」防護（用戶指定）：擔任傭兵的角色被鎖在安全區、無法自行掛機打怪，
 //    其存檔經驗的唯一來源＝待領帳本領取（additive）。若另一情境（別分頁／先前一次領取）已把「磁碟上的」
@@ -2021,8 +2077,7 @@ function loadGame() {
         // 🏛️ v3.0.83 傳統模式已取消：舊傳統角色一次性併入對應基礎模式（一般+傳統→一般、經典+傳統→經典）。
         //   共用倉庫/圖鑑桶另由 js/12 _mergeTradBuckets 於頁面載入時合併（'_tradonly'→''、'_trad'→'_classic'）。
         if (player.traditionalMode) {
-            player.traditionalMode = false;
-            logSys(`<span class="text-amber-300 font-bold">🏛️ 傳統模式已取消：此角色已轉為${player.classicMode ? '「經典模式」' : '「一般模式」'}，裝備強化與施法卷軸恢復可用。</span>`);
+            logSys(`<span class="text-amber-300 font-bold">🏛️ 傳統模式已啟動：打到／製作／潘朵拉獲得的裝備將自帶 +1~+12 隨機強化值。</span>`);
         }
 
         // ⚔️ v3.0.75 武器強化上限 +20→+15：既有 >+15 武器一律實體降為 +15（數值＝能力·搭配 ENHANCE_CAP.wpn=15＋capWpnEn/enhanceWpnFinalMult 讀取夾擠）。
@@ -2055,9 +2110,15 @@ function loadGame() {
         if (typeof ensureMiscDex === 'function') ensureMiscDex(_loadWarehouseReady ? _loadWarehouse : undefined);   // 🧰 舊存檔遷移：登錄現有道具到道具收集冊
         if (typeof ensureRelicDex === 'function') ensureRelicDex(_loadWarehouseReady ? _loadWarehouse : undefined);   // 🏺 舊存檔遷移：登錄現有遺物到遺物收集冊
 
-        // 👇 正確的新版起點邏輯
-        // 🔧 讀檔回「家」改走 getHomeTown()：血盟成員回盟主村莊（海音/歐瑞），否則回職業起始村，與回村按鈕邏輯一致
-        setMapSelectors(getHomeTown());
+        // 🕒 離線掛機：若上次存檔在可掛機的野外／地監，留在原地並計算離線經過時間；否則回村
+        let _offlineElapsed = 0;
+        let _resumeHunt = !!(d.savedAt && mapState && _offlineAllowedMap(mapState.current));
+        if (_resumeHunt) {
+            _offlineElapsed = Math.max(0, Date.now() - Number(d.savedAt));
+            setMapSelectors(mapState.current);
+        } else {
+            setMapSelectors(getHomeTown());
+        }
 
         if (player.eq && player.eq.ring3 === undefined) player.eq.ring3 = null;   // 🔧 舊存檔補上第三戒指欄
         if (player.eq && player.eq.ring4 === undefined) player.eq.ring4 = null;   // 🔧 舊存檔補上第四戒指欄
@@ -2146,6 +2207,9 @@ function loadGame() {
         // 計時器統一由 startGameTimers() 註冊（內含去重），含每 5 分鐘自動存檔。
         startGameTimers();
         logSys(`===== 歡迎回來 =====`);
+        if (_resumeHunt && _offlineElapsed >= 3000 && typeof triggerOfflineCatchup === 'function') {
+            triggerOfflineCatchup(_offlineElapsed);
+        }
         if (_masteryRepair && _masteryRepair.reset) {
             if (_masteryRepair.reason === 'class-mismatch') {
                 logSys('<span class="text-amber-300 font-bold">已修復舊版刪角殘留的跨職業精通資料；此角色可重新向威頓村的漢接取精通任務。</span>');

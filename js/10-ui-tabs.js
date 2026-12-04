@@ -2128,7 +2128,7 @@ function openAutoSellRules() {
       .as-box{width:min(720px,92vw);max-height:88vh;overflow:auto;background:#172033;border:2px solid #b7791f;border-radius:14px;padding:18px;box-shadow:0 18px 60px #000}
       .as-head{display:flex;justify-content:space-between;align-items:center;font-size:23px;font-weight:bold;color:#fde68a}.as-sec{background:#0f172acc;border:1px solid #475569;border-radius:10px;padding:12px;margin-top:12px}.as-title{font-weight:bold;color:#fbbf24;margin-bottom:7px}.as-row{display:block;padding:5px 0}.as-row input[type=number]{width:72px;background:#020617;border:1px solid #64748b;border-radius:5px;padding:3px;text-align:center}.as-row input[type=checkbox]{width:18px;height:18px;vertical-align:middle}.as-help,.as-muted{font-size:13px;color:#94a3b8}.as-actions{display:flex;gap:8px;margin-top:12px}.as-actions button,.as-head button,.as-ex button,.as-ex-tools button{background:#334155;border:1px solid #64748b;border-radius:6px;padding:6px 12px}.as-actions .primary{background:#92400e;border-color:#f59e0b}.as-ex{display:flex;gap:10px;align-items:center;padding:5px;border-bottom:1px solid #334155}.as-ex span{flex:1}.as-ex b{color:#fcd34d}.as-ex-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.as-ex-tools input,.as-ex-tools select,select{background:#020617;border:1px solid #64748b;padding:6px;border-radius:6px}.as-ex-tools input{min-width:180px;flex:1}.as-btnrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.as-quick-actions{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}.as-sell-now-btn{margin-left:0;height:38px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1;padding:0 12px;border:2px solid #fb923c;border-radius:7px;background:#7c2d12;color:#ffedd5;font-weight:bold;cursor:pointer;box-shadow:0 2px 7px #0008}.as-sell-now-btn:hover{filter:brightness(1.25)}.as-sort-now-btn{border-color:#22d3ee;background:#164e63;color:#cffafe}.as-override-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.as-override-actions button{padding:7px 13px;border:2px solid;border-radius:7px;font-weight:bold;cursor:pointer;box-shadow:0 2px 7px #0008;transition:filter .15s,transform .15s}.as-override-actions button:hover{filter:brightness(1.25);transform:translateY(-1px)}.as-keep-btn{color:#bbf7d0;background:#14532d;border-color:#4ade80!important}.as-sell-btn{color:#fecaca;background:#7f1d1d;border-color:#f87171!important}#as-item{width:min(100%,390px);margin-bottom:7px}
     </style><div class="as-box"><div class="as-head"><span>自動販賣規則</span><button onclick="closeAutoSellRules()">Close</button></div>
-      <div class="as-sec"><label class="as-row"><input id="as-on" type="checkbox" ${player.autoSellOn!==false?'checked':''}> 啟用自動販賣</label><label class="as-row"><input id="as-global" type="checkbox" ${player.autoSellGlobal?'checked':''}> 套用全部存檔（8 個角色共用此設定）</label><div class="as-row as-btnrow"><span>物品取得／符合規則後，等待</span><input id="as-delay" type="number" min="10" max="86400" value="${r.delaySec}"><span>秒才販賣</span><span class="as-quick-actions"><button type="button" class="as-sell-now-btn" onclick="sellAutoSellItemsNow()">立即賣出</button><button type="button" class="as-sell-now-btn as-sort-now-btn" onclick="sortInventoryNow()">立即排列</button></span></div><div class="as-help">等待期間可取消廢品標記或鎖定物品；「立即賣出」會跳過等待秒數。背包整理方式與自動整理開關請在背包左側的整理按鈕設定，與自動販賣互不影響。</div></div>
+      <div class="as-sec"><label class="as-row"><input id="as-on" type="checkbox" ${player.autoSellOn!==false?'checked':''}> 啟用自動販賣</label><label class="as-row"><input id="as-global" type="checkbox" ${player.autoSellGlobal?'checked':''}> 套用全部存檔（8 個角色共用此設定）</label><div class="as-row as-btnrow"><span>物品取得／符合規則後，等待</span><input id="as-delay" type="number" min="1" max="86400" value="${r.delaySec}"><span>秒才販賣</span><span class="as-quick-actions"><button type="button" class="as-sell-now-btn" onclick="sellAutoSellItemsNow()">立即賣出</button><button type="button" class="as-sell-now-btn as-sort-now-btn" onclick="sortInventoryNow()">立即排列</button></span></div><div class="as-help">等待期間可取消廢品標記或鎖定物品；「立即賣出」會跳過等待秒數。背包整理方式與自動整理開關請在背包左側的整理按鈕設定，與自動販賣互不影響。</div></div>
       <div class="as-sec"><div class="as-title">裝備條件</div>${equipRows}<label class="as-row"><input id="as-pb" type="checkbox" ${r.protectBless?'checked':''}> 保護祝福裝備</label><label class="as-row"><input id="as-pa" type="checkbox" ${r.protectAnc?'checked':''}> 保護古代裝備</label><label class="as-row"><input id="as-pt" type="checkbox" ${r.protectAttr?'checked':''}> 保護屬性裝備</label><label class="as-row"><input id="as-ps" type="checkbox" ${r.protectSet?'checked':''}> 保護套裝詞綴裝備</label><label class="as-row"><input id="as-pl" type="checkbox" ${r.protectLegend?'checked':''}> 保護傳說裝備</label><label class="as-row"><input id="as-prelic" type="checkbox" ${r.protectRelic!==false?'checked':''}> 保護遺物</label><label class="as-row"><input id="as-pold" type="checkbox" ${r.protectOldSeries?'checked':''}> 保護解封後的「古老的」系列裝備</label><div class="as-help">解除封印完成後立即保護古老的劍、巨劍、弩槍、鱗甲、皮盔甲、長袍及金屬盔甲，避免成品在取得瞬間被規則標為廢品。</div><label class="as-row"><input id="as-pcraft" type="checkbox" ${r.protectCraftEquip?'checked':''}> 保護製作素材裝備；保留可製作 <input id="as-craftsets" type="number" min="1" max="99" value="${r.craftSets}"> 次的數量</label><div class="as-help">系統會掃描全部製作配方，例如配方需要「暗殺軍王之痕 ×1」，保留 1 次就至少留 1 件，多餘數量才依武器規則處理。</div></div>
       <div class="as-sec"><div class="as-title">材料與一般物品</div>${miscRows}<div class="as-help">任務物品、不可販賣物品與系統保護物品不會被處理。</div></div>
       <div class="as-sec"><div class="as-title">個別例外（全遊戲物品）</div><div class="as-ex-tools"><input id="as-item-search" type="search" placeholder="輸入物品名稱搜尋" oninput="refreshAutoSellItemOptions()"><select id="as-item-type" onchange="refreshAutoSellItemOptions()"><option value="all">全部分類</option>${exceptionTypeRows}</select><select id="as-item-scope" onchange="refreshAutoSellItemOptions()"><option value="all">全部物品</option><option value="held">目前持有</option></select></div><div class="as-override-actions"><select id="as-item">${itemRows}</select><button class="as-keep-btn" onclick="setAutoSellOverride('keep')">永遠保留</button><button class="as-sell-btn" onclick="setAutoSellOverride('sell')">永遠販賣</button></div><div class="as-help">例外依物品本體全局套用，包含未取得物品及其所有強化、祝福、屬性與套裝版本。</div><div id="as-overrides">${rules}</div></div>
@@ -2138,7 +2138,7 @@ function openAutoSellRules() {
 function closeAutoSellRules(){ if(_asBackup){ player.autoSellRules=_asBackup.rules; player.autoSellOn=_asBackup.on; player.autoSellGlobal=_asBackup.global; _asBackup=null; try{_renderAutoSellBtn();}catch(e){} }   // 🛡️ 審計#11：Close＝還原快照——預覽/例外操作寫進的草稿全部撤銷，只有「儲存規則」才生效
     let e=document.getElementById('autosell-rule-modal'); if(e)e.remove(); }
 function _readAutoSellForm(ruleSnapshot){   // 🔧 v2.6.77 ruleSnapshot：預覽傳入「快照複本」→ 表單只讀進複本、完全不動 live 規則與 player.autoSellOn
-    let r=ruleSnapshot || getAutoSellRules(); r.delaySec=Math.max(10,Number(document.getElementById('as-delay').value)||60); if(!ruleSnapshot) player.autoSellOn=document.getElementById('as-on').checked;
+    let r=ruleSnapshot || getAutoSellRules(); r.delaySec=Math.max(1,Number(document.getElementById('as-delay').value)||1); if(!ruleSnapshot) player.autoSellOn=document.getElementById('as-on').checked;
     ['wpn','arm','acc'].forEach(k=>{r.equip[k].on=document.getElementById('as-e-'+k).checked;r.equip[k].max=Math.max(0,Number(document.getElementById('as-em-'+k).value)||0)});
     r.protectBless=document.getElementById('as-pb').checked;r.protectAnc=document.getElementById('as-pa').checked;r.protectAttr=document.getElementById('as-pt').checked;r.protectSet=document.getElementById('as-ps').checked;r.protectLegend=document.getElementById('as-pl').checked;r.protectRelic=document.getElementById('as-prelic').checked;r.protectOldSeries=document.getElementById('as-pold').checked;r.protectCraftEquip=document.getElementById('as-pcraft').checked;r.craftSets=Math.max(1,Number(document.getElementById('as-craftsets').value)||1);if(!ruleSnapshot)player.autoSellGlobal=document.getElementById('as-global').checked;
     document.querySelectorAll('.as-misc').forEach(x=>{let t=x.dataset.type,k=document.querySelector(`.as-keep[data-type="${t}"]`);r.misc[t]={on:x.checked,keep:Math.max(0,Number(k.value)||0)}}); return r;
@@ -2550,6 +2550,68 @@ function pvpRevenge(i, choiceIndex) {
     updateUI();
     renderPvpTab();
 }
+function hasTeleportControlRing() {
+    if (typeof player === 'undefined' || !player) return false;
+    const isTcRing = (it) => {
+        if (!it || !it.id) return false;
+        let d = (typeof DB !== 'undefined' && DB.items) ? DB.items[it.id] : null;
+        return !!(d && ((d.n && d.n.includes('傳送控制戒指')) || it.id.includes('teleport')));
+    };
+    if (player.eq && Object.values(player.eq).some(isTcRing)) return true;
+    if (Array.isArray(player.inv) && player.inv.some(isTcRing)) return true;
+    return false;
+}
+
+function toggleAutoBossTeleport(checked) {
+    if (checked && !hasTeleportControlRing()) {
+        alert('背包或裝備欄中沒有「傳送控制戒指」，無法啟動自動找 BOSS！');
+        let chk = document.getElementById('chk-auto-boss-tp');
+        if (chk) chk.checked = false;
+        player.autoBossTeleport = false;
+        return;
+    }
+    player.autoBossTeleport = !!checked;
+    if (typeof saveGame === 'function') saveGame();
+    if (typeof logSys === 'function') {
+        logSys(checked
+            ? '<span class="text-cyan-300 font-bold">💍 已開啟「傳送控制戒指自動找 BOSS」（無 BOSS 時每 3 秒自動瞬移，遇王即停）。</span>'
+            : '<span class="text-slate-400">💍 已關閉「傳送控制戒指自動找 BOSS」。</span>');
+    }
+}
+
+function renderInGameTradToggle() {
+    let autoTab = document.getElementById('tab-automation');
+    if (!autoTab || typeof player === 'undefined' || !player) return;
+    let box = document.getElementById('ingame-trad-mode-box');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'ingame-trad-mode-box';
+        box.className = 'bg-amber-950/50 border border-amber-600/70 rounded p-2.5 mb-3 flex flex-col gap-2';
+        autoTab.prepend(box);
+    }
+    let hasRing = hasTeleportControlRing();
+    if (!hasRing && player.autoBossTeleport) player.autoBossTeleport = false;
+    box.innerHTML = `
+    <div>
+        <label class="flex items-center gap-2 cursor-pointer text-amber-200 font-bold text-sm">
+            <input type="checkbox" id="chk-ingame-trad" class="w-4 h-4 accent-amber-500" ${player.traditionalMode ? 'checked' : ''} onchange="player.traditionalMode=this.checked; if(typeof saveGame==='function') saveGame(); if(typeof logSys==='function') logSys(this.checked ? '<span class=\\'text-amber-300 font-bold\\'>🏛️ 已開啟傳統模式（之後獲得的裝備自帶 +1~+12）。</span>' : '<span class=\\'text-slate-400\\'>🏛️ 已關閉傳統模式（之後獲得的裝備恢復 +0）。</span>');">
+            <span>傳統模式（打怪／製作／潘朵拉裝備自帶 +1~+12）</span>
+        </label>
+        <div class="text-xs text-amber-300/80 mt-0.5">商店購買維持 +0；隨時可切換，只影響之後拿到的裝備。</div>
+    </div>
+    <div class="border-t border-amber-700/50 pt-2">
+        <label class="flex items-center gap-2 cursor-pointer text-cyan-200 font-bold text-sm">
+            <input type="checkbox" id="chk-auto-boss-tp" class="w-4 h-4 accent-cyan-500" ${player.autoBossTeleport ? 'checked' : ''} onchange="toggleAutoBossTeleport(this.checked)">
+            <span>💍 傳送控制戒指自動找 BOSS ${hasRing ? '<span class="text-emerald-400 text-xs">(已偵測到戒指)</span>' : '<span class="text-slate-400 text-xs">(需持有傳送控制戒指)</span>'}</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer text-cyan-100 text-xs mt-1.5 ml-5">
+            <input type="checkbox" id="chk-auto-buy-bosstp" class="w-3.5 h-3.5 accent-cyan-500" ${player.autoBuyBossTp !== false ? 'checked' : ''} onchange="player.autoBuyBossTp=this.checked; if(typeof saveGame==='function') saveGame();">
+            <span>🛒 瞬間移動卷軸不足時自動購買（每次補貨 100 張）</span>
+        </label>
+        <div class="text-xs text-cyan-300/80 mt-1">野外／地監若場上沒有 BOSS，每 3 秒自動使用瞬間移動卷軸（或傳送術）刷新怪物，發現 BOSS 自動停下攻擊。</div>
+    </div>`;
+}
+
 function switchTab(t, btn) {
     Array.from(btn.parentElement.children).forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -2560,7 +2622,10 @@ function switchTab(t, btn) {
     if(t === 'audit' && typeof renderAuditTab === 'function') renderAuditTab();
     if(t === 'pvp' && typeof renderPvpTab === 'function') renderPvpTab();
     if(t === 'clan' && typeof renderClanTab === 'function') renderClanTab();
-    if(t === 'automation' && typeof syncNpcLanguageSetting === 'function') syncNpcLanguageSetting();
+    if(t === 'automation') {
+        if (typeof syncNpcLanguageSetting === 'function') syncNpcLanguageSetting();
+        renderInGameTradToggle();
+    }
 }
 
 // ===== 🤝 協力傭兵隊伍面板（Phase 1：顯示血/魔/經驗條＋每傭兵攻擊技能/治癒魔法設定）=====

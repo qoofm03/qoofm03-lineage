@@ -136,7 +136,11 @@ function gainItem(id, cnt=1, silent=false, forceNormal=false, affixOld=false, de
     //   既有裝備上的舊詞綴保留顯示（名稱前綴/資訊欄）但不再計入套裝件數（recomputeStats 只掃遺骸欄）。
     let seteff = false;
 
-    let _tEn = 0;   // 🏛️ v3.0.83 傳統模式已取消：掉落自帶強化值停用（任何來源恆 +0·手動強化照常）
+    let _tEn = 0;
+    // 🏛️ 傳統模式：開啟後的角色，打到/製作/潘朵拉來的裝備自帶隨機強化值 +1~+12（商店買的帶 forceNormal=true 維持 +0）
+    if (typeof player !== 'undefined' && player && player.traditionalMode && !forceNormal && d && !isRelic(d) && !d.noEnhance && ((d.type === 'wpn' && !d.isArrow) || d.type === 'arm' || d.type === 'acc')) {
+        _tEn = 1 + Math.floor(Math.random() * 12);
+    }
     let _probe = { id: id, en: _tEn, bless: bless, anc: anc, attr: attr, seteff: seteff };
     // 🔒 v3.6.92 改為「併入鎖定堆疊」（用戶拍板·取代 v3.5.84 的分裂制）：鎖定的物品再次獲得→直接併同一格，
     //    整疊都受鎖定保護（＝要用就得先手動解鎖整疊）。同簽章永遠只有一格是本作現行不變量，
