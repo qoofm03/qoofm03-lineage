@@ -149,7 +149,8 @@ if (isRelic(d)) { logSys('<span class="c-relic">遺物無法賦予屬性。</spa
 if (weaponHasBaseTriggeredSkill(d, item.id)) { logSys('<span class="text-amber-300">此武器無法附加魔法。</span>'); return; }
 
 
-
+十八   修改寵物屬性   22-pets
+如果不懂可以問AI
 
 
 
