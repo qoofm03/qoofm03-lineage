@@ -2582,33 +2582,41 @@ function toggleAutoBossTeleport(checked) {
 function renderInGameTradToggle() {
     let autoTab = document.getElementById('tab-automation');
     if (!autoTab || typeof player === 'undefined' || !player) return;
+    let firstBlock = Array.from(autoTab.children).find(el => el.id !== 'ingame-trad-mode-box');
     let box = document.getElementById('ingame-trad-mode-box');
     if (!box) {
         box = document.createElement('div');
         box.id = 'ingame-trad-mode-box';
-        box.className = 'bg-amber-950/50 border border-amber-600/70 rounded p-2.5 mb-3 flex flex-col gap-2';
-        autoTab.prepend(box);
+        if (firstBlock) {
+            box.className = firstBlock.className;
+            firstBlock.insertAdjacentElement('afterend', box);
+        } else {
+            box.className = 'bg-slate-900/80 border border-slate-700 rounded p-3 mb-3';
+            autoTab.appendChild(box);
+        }
     }
     let hasRing = hasTeleportControlRing();
     if (!hasRing && player.autoBossTeleport) player.autoBossTeleport = false;
     box.innerHTML = `
-    <div>
-        <label class="flex items-center gap-2 cursor-pointer text-amber-200 font-bold text-sm">
-            <input type="checkbox" id="chk-ingame-trad" class="w-4 h-4 accent-amber-500" ${player.traditionalMode ? 'checked' : ''} onchange="player.traditionalMode=this.checked; if(typeof saveGame==='function') saveGame(); if(typeof logSys==='function') logSys(this.checked ? '<span class=\\'text-amber-300 font-bold\\'>🏛️ 已開啟傳統模式（之後獲得的裝備自帶 +1~+12）。</span>' : '<span class=\\'text-slate-400\\'>🏛️ 已關閉傳統模式（之後獲得的裝備恢復 +0）。</span>');">
-            <span>傳統模式（打怪／製作／潘朵拉裝備自帶 +1~+12）</span>
-        </label>
-        <div class="text-xs text-amber-300/80 mt-0.5">商店購買維持 +0；隨時可切換，只影響之後拿到的裝備。</div>
-    </div>
-    <div class="border-t border-amber-700/50 pt-2">
-        <label class="flex items-center gap-2 cursor-pointer text-cyan-200 font-bold text-sm">
-            <input type="checkbox" id="chk-auto-boss-tp" class="w-4 h-4 accent-cyan-500" ${player.autoBossTeleport ? 'checked' : ''} onchange="toggleAutoBossTeleport(this.checked)">
-            <span>💍 傳送控制戒指自動找 BOSS ${hasRing ? '<span class="text-emerald-400 text-xs">(已偵測到戒指)</span>' : '<span class="text-slate-400 text-xs">(需持有傳送控制戒指)</span>'}</span>
-        </label>
-        <label class="flex items-center gap-2 cursor-pointer text-cyan-100 text-xs mt-1.5 ml-5">
-            <input type="checkbox" id="chk-auto-buy-bosstp" class="w-3.5 h-3.5 accent-cyan-500" ${player.autoBuyBossTp !== false ? 'checked' : ''} onchange="player.autoBuyBossTp=this.checked; if(typeof saveGame==='function') saveGame();">
-            <span>🛒 瞬間移動卷軸不足時自動購買（每次補貨 100 張）</span>
-        </label>
-        <div class="text-xs text-cyan-300/80 mt-1">野外／地監若場上沒有 BOSS，每 5 秒自動使用瞬間移動卷軸（或傳送術）刷新怪物，發現 BOSS 自動停下攻擊。</div>
+    <div class="flex flex-col gap-2.5">
+        <div>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
+                <input type="checkbox" id="chk-ingame-trad" class="w-4 h-4 cursor-pointer" ${player.traditionalMode ? 'checked' : ''} onchange="player.traditionalMode=this.checked; if(typeof saveGame==='function') saveGame(); if(typeof logSys==='function') logSys(this.checked ? '<span class=\\'text-amber-300 font-bold\\'>🏛️ 已開啟傳統模式（之後獲得的裝備自帶 +1~+12）。</span>' : '<span class=\\'text-slate-400\\'>🏛️ 已關閉傳統模式（之後獲得的裝備恢復 +0）。</span>');">
+                <span>傳統模式（打怪／製作／潘朵拉裝備自帶 +1~+12）</span>
+            </label>
+            <div class="text-xs text-slate-400 mt-1">商店購買維持 +0；隨時可切換，只影響之後拿到的裝備。</div>
+        </div>
+        <div class="border-t border-slate-700 pt-2.5">
+            <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
+                <input type="checkbox" id="chk-auto-boss-tp" class="w-4 h-4 cursor-pointer" ${player.autoBossTeleport ? 'checked' : ''} onchange="toggleAutoBossTeleport(this.checked)">
+                <span>傳送控制戒指自動找 BOSS ${hasRing ? '<span class="text-emerald-400 text-xs font-normal">(已偵測到戒指)</span>' : '<span class="text-slate-400 text-xs font-normal">(需持有傳送控制戒指)</span>'}</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-slate-300 text-xs mt-2 ml-6">
+                <input type="checkbox" id="chk-auto-buy-bosstp" class="w-4 h-4 cursor-pointer" ${player.autoBuyBossTp !== false ? 'checked' : ''} onchange="player.autoBuyBossTp=this.checked; if(typeof saveGame==='function') saveGame();">
+                <span>瞬間移動卷軸不足時自動購買（每次補貨 100 張）</span>
+            </label>
+            <div class="text-xs text-slate-400 mt-1.5">野外／地監若場上沒有 BOSS，每 5 秒自動使用瞬間移動卷軸（或傳送術）刷新怪物，發現 BOSS 自動停下攻擊。</div>
+        </div>
     </div>`;
 }
 
