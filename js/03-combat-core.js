@@ -720,7 +720,7 @@ function tick() {
                     let canCastTp = player.skills && player.skills.includes('sk_teleport') && (player.mp || 0) >= 10 && !(player.statuses && (player.statuses.silence > 0 || player.statuses.magicseal > 0));
                     if (tpScroll && typeof useItem === 'function') {
                         state._lastBossTpTick = state.ticks;
-                        useItem(tpScroll.uid, true);
+                        useItem(tpScroll.uid, false);
                         logCombat('<span class="text-cyan-300">💍【傳戒找王】未發現 BOSS，自動使用瞬間移動卷軸刷新地圖…</span>', 'player-special');
                     } else if (canCastTp && typeof doTeleport === 'function') {
                         state._lastBossTpTick = state.ticks;
