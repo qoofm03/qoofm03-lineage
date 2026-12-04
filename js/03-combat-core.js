@@ -788,7 +788,9 @@ function tick() {
             || (typeof prideTeleportBlocked === 'function' && prideTeleportBlocked())
             || state.oblivion || state.antharas || state.riftRun;
         if (!blocked) {
-            if (typeof hasTeleportControlRing === 'function' && !hasTeleportControlRing()) {
+            let _ringOk = (typeof hasTeleportRing === 'function' && hasTeleportRing())
+                || (typeof hasTeleportControlRing === 'function' && hasTeleportControlRing());
+            if (!_ringOk) {
                 player.autoBossTeleport = false;
                 logSys('<span class="text-amber-300">💍 未偵測到傳送控制戒指，已自動關閉「自動找 BOSS」。</span>');
             } else {
@@ -796,16 +798,21 @@ function tick() {
                 let hasAnyMob = Array.isArray(mapState.mobs) && mapState.mobs.some(m => m && !m._dead);
                 // 場上已刷出怪物且沒有任何 BOSS（剛進地圖或剛飛完還沒生出第一隻怪時先等怪出來）
                 if (!hasBoss && hasAnyMob) {
-                    let tpScroll = player.inv && player.inv.find(i => i.id === 'scroll_teleport' && (i.cnt || 1) > 0);
+                    let tpScrollId = 'scroll_teleport';
+                    if (typeof DB !== 'undefined' && DB.items && !DB.items[tpScrollId]) {
+                        let foundKey = Object.keys(DB.items).find(k => DB.items[k] && DB.items[k].eff === 'teleport_scroll');
+                        if (foundKey) tpScrollId = foundKey;
+                    }
+                    let tpScroll = player.inv && player.inv.find(i => i && (i.id === tpScrollId || (typeof DB !== 'undefined' && DB.items && DB.items[i.id] && DB.items[i.id].eff === 'teleport_scroll')) && (i.cnt || 1) > 0);
                     // 🛒 瞬間移動卷軸不足時自動購買（預設開啟，除非在設定頁手動取消勾選）
                     if (!tpScroll && player.autoBuyBossTp !== false && typeof gainItem === 'function') {
-                        let baseP = (typeof DB !== 'undefined' && DB.items && DB.items.scroll_teleport && DB.items.scroll_teleport.p) || 100;
+                        let baseP = (typeof DB !== 'undefined' && DB.items && DB.items[tpScrollId] && DB.items[tpScrollId].p) || 100;
                         let unitCost = (typeof shopPrice === 'function') ? shopPrice(baseP) : baseP;
                         let buyQty = Math.min(100, Math.floor((player.gold || 0) / Math.max(1, unitCost)));
                         if (buyQty > 0) {
                             player.gold -= unitCost * buyQty;
-                            gainItem('scroll_teleport', buyQty, true, true);
-                            tpScroll = player.inv && player.inv.find(i => i.id === 'scroll_teleport' && (i.cnt || 1) > 0);
+                            gainItem(tpScrollId, buyQty, true, true);
+                            tpScroll = player.inv && player.inv.find(i => i && (i.id === tpScrollId || (typeof DB !== 'undefined' && DB.items && DB.items[i.id] && DB.items[i.id].eff === 'teleport_scroll')) && (i.cnt || 1) > 0);
                             logSys(`<span class="text-cyan-300">🛒【傳戒找王】瞬間移動卷軸不足，自動花費 ${(unitCost * buyQty).toLocaleString()} 金幣購買 ${buyQty} 張。</span>`);
                             if (typeof updateUI === 'function') updateUI();
                         }
