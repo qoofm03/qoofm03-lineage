@@ -374,7 +374,7 @@ const SPIRIT_DEF = {
         wind:  { hp: 600, aspd: 16, dice: [2, 38], scale: 11 },
         fire:  { hp: 500, aspd: 15, dice: [2, 33], scale: 12.5 },
         earth: { hp: 700, aspd: 15, dice: [2, 33], scale: 12.5 } } },
-    sk_elf_summon2: { lv: 50, strong: true, mrPenBase: 20, hitLvOff: 20, dmgMult: 0.10, ele: {
+    sk_elf_summon2: { lv: 50, strong: true, mrPenBase: 20, hitLvOff: 20, dmgMult: 0.15, ele: {
         water: { hp: 1200, aspd: 16, dice: [3, 48], scale: 5.5 },
         fire:  { hp: 1000, aspd: 15, dice: [3, 43], scale: 6.2 },
         earth: { hp: 1500, aspd: 15, dice: [3, 40], scale: 6.6 },
