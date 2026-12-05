@@ -46,13 +46,13 @@ const PET_BOOK = {
     '高等暴走兔':   { kind:'mag',  tier:1, lv0:1, hpUp:[13,18],   mpUp:[2,5], hpReg:10,  mpReg:15, apm:55.38, capm:51.43, stun:0.58, cha:6,  evo:null, sk:[{ n:'高等暴走兔冰錐', mp:15, kind:'magic', d:[2,20], ele:'water' }] },
     '高等哈士奇':   { kind:'phys', tier:1, lv0:1, hpUp:[20,25], mpUp:[1,2], hpReg:20,  mpReg:0,  apm:55.38, capm:0,     stun:0.5,  cha:6,  evo:null, sk:[] },
     '高等柯利':     { kind:'phys', tier:1, lv0:1, hpUp:[20,24], mpUp:[3,4], hpReg:20,  mpReg:0,  apm:60,    capm:0,     stun:0.54, cha:6,  evo:null, sk:[] },
-    '真‧虎男':     { kind:'spec', tier:1, goldenAtk:12.00, goldenMagic:12.00, lv0:1, hpUp:[20,25], mpUp:[3,5], hpReg:30,  mpReg:20,  apm:72,    capm:60,    stun:0.58, cha:12, evo:null, sk:[{ n:'爆裂勾爪', mp:5, kind:'extra', add:5 }] },
+    '真‧虎男':     { kind:'spec', tier:1, goldenAtk:15.00, goldenMagic:15.00, lv0:1, hpUp:[20,25], mpUp:[3,5], hpReg:30,  mpReg:20,  apm:72,    capm:60,    stun:0.58, cha:12, evo:null, sk:[{ n:'爆裂勾爪', mp:5, kind:'extra', add:5 }] },
     '高麗犬':       { kind:'spec', tier:1, lv0:1, hpUp:[13,18],   mpUp:[3,5], hpReg:10,  mpReg:10, apm:60,    capm:51.43, stun:0.58, cha:12, evo:null, sk:[{ n:'瘋狂咬擊', mp:10, kind:'magic', d:[2,10], ele:'none', w:50 }, { n:'汪汪咬擊', mp:10, kind:'magic', d:[3,10], ele:'none', w:50 }] },
     '高等袋鼠':     { kind:'spec', tier:1, lv0:1, hpUp:[13,18],   mpUp:[3,5], hpReg:10,  mpReg:10,  apm:90,    capm:72,    stun:0.58, cha:12, drPierce:0.35, evo:null, sk:[{ n:'高等袋鼠火焰拳', mp:12, kind:'magic', d:[2,18], ele:'fire' }] },
     '高等熊貓':     { kind:'spec', tier:1, lv0:1, hpUp:[18,26],  mpUp:[2,4], hpReg:20,  mpReg:10,  apm:60,    capm:68.57, stun:0.58, cha:12, evo:null, sk:[{ n:'高等熊貓爆擊', mp:18, kind:'extra', crit:true, add:10 }] },
     '超級猴子':     { kind:'spec', tier:1, lv0:1, hpUp:[13,18],   mpUp:[3,5], hpReg:10,  mpReg:10,  apm:51.43, capm:51.43, stun:0.58, cha:12, evo:null, sk:[{ n:'超級猴子氣功波', mp:15, kind:'magic', d:[2,20], ele:'none' }] },
     '高等頑皮龍':   { kind:'spec', tier:1, goldenAtk:9.00, goldenMagic:9.00, lv0:1, hpUp:[20,25], mpUp:[3,5], hpReg:20,  mpReg:20,  apm:55.38, capm:51.43, stun:0.58, cha:15, evo:null, sk:[{ n:'頑皮龍火球', mp:10, kind:'magic', d:[2,10], ele:'fire', w:50 }, { n:'頑皮龍大火球', mp:12, kind:'magic', d:[2,12], ele:'fire', w:50 }] },
-    '高等淘氣龍':   { kind:'spec', tier:1, goldenAtk:9.00, goldenMagic:9.00, lv0:1, hpUp:[20,25], mpUp:[3,5], hpReg:30,  mpReg:10,  apm:65.45, capm:0,     stun:0.58, cha:15, evo:null, sk:[] },
+    '高等淘氣龍':   { kind:'spec', tier:1, goldenAtk:12.00, goldenMagic:12.00, lv0:1, hpUp:[20,25], mpUp:[3,5], hpReg:30,  mpReg:10,  apm:65.45, capm:0,     stun:0.58, cha:15, evo:null, sk:[] },
     // ===== 黃金龍（v3.2.63：任一「一般型態」＋勝利果實可直接進化取得·與高等型態並列·Lv1 起·最終型態不可再進化）=====
     '黃金龍':       { kind:'spec', tier:2, lv0:1, hpUp:[20,25],  mpUp:[2,4], hpReg:30,  mpReg:20,  apm:72,    capm:45,    stun:0.58, cha:20, evo:null, sk:[{ n:'火焰噴射', mp:15, kind:'magic', d:[1,15], ele:'fire', aoe:true, w:50 }, { n:'火球', mp:10, kind:'magic', d:[2,10], ele:'fire', w:50 }] },
     // ===== 蜥蜴四型態（🦎 v3.6.43 用戶規格·獲得管道待補·tier0＋evo:null＝無法進化·魅力 15 比照龍系〔規格未給·暫定〕）=====
@@ -1588,15 +1588,16 @@ setInterval(() => {
 
         let box = document.getElementById('pet-custom-opts');
         if (!box) {
-            // 直接找包含「保護罩」文字的 label，百分之百精準定位
+            // 直接找「弓箭耗盡時自動購買 1000 銀箭」那一列，插在它的正下方
             let labels = Array.from(document.querySelectorAll('label'));
-            let shieldLabel = labels.find(el => el.textContent && el.textContent.replace(/\s+/g, '') === '保護罩');
-            if (!shieldLabel || !shieldLabel.parentElement) return;
-            let gridContainer = shieldLabel.parentElement;
+            let arrowLabel = labels.find(el => el.textContent && el.textContent.includes('弓箭耗盡時自動購買'));
+            if (!arrowLabel || !arrowLabel.parentElement) return;
+            let arrowRow = arrowLabel.parentElement;
+            if (!arrowRow || !arrowRow.parentElement) return;
 
             box = document.createElement('div');
             box.id = 'pet-custom-opts';
-            box.style.cssText = 'grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px 0; border-top: 1px solid rgba(51,65,85,0.6); border-bottom: 1px solid rgba(51,65,85,0.6); margin: 2px 0;';
+            box.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 0; border-top: 1px solid rgba(71,85,105,0.6); border-bottom: 1px solid rgba(71,85,105,0.6); margin: 4px 0;';
             box.innerHTML = `
                 <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 select-none whitespace-nowrap" style="font-size:12px;">
                     <input type="checkbox" id="pet-opt-green">
@@ -1606,7 +1607,7 @@ setInterval(() => {
                     <input type="checkbox" id="pet-opt-atk">
                     <span>寵物攻擊模式</span>
                 </label>`;
-            gridContainer.insertBefore(box, shieldLabel);
+            arrowRow.parentElement.insertBefore(box, arrowRow.nextSibling);
 
             let gChk = document.getElementById('pet-opt-green');
             let aChk = document.getElementById('pet-opt-atk');
