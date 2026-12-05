@@ -1545,8 +1545,18 @@ function petMigrateLegacy() {
     } catch (e) { console.warn('petMigrateLegacy 失敗', e); }
 }
 // ---------- 十二、自訂擴充：寵物自動喝綠水 & 攻擊/休息模式 ----------
+function _getPetOpt(k, defVal) {
+    try {
+        let v = localStorage.getItem('fb5_pet_opt_' + k);
+        return v === null ? defVal : (v === '1');
+    } catch (e) { return defVal; }
+}
+function _setPetOpt(k, val) {
+    try { localStorage.setItem('fb5_pet_opt_' + k, val ? '1' : '0'); } catch (e) {}
+}
+
 function petTryGreenPotion(p) {
-    if (!player || !player.config || !player.config.petAutoGreen || p._downed) return;
+    if (!_getPetOpt('green', false) || p._downed) return;
     if ((p._hasteTicks || 0) > 0) return;
     let gId = Object.keys(DB.items || {}).find(k => DB.items[k] && DB.items[k].n === '自我加速藥水');
     if (!gId) return;
@@ -1574,40 +1584,46 @@ setInterval(() => {
     try {
         if (typeof document === 'undefined' || typeof player === 'undefined' || !player || !player.cls) return;
         player.config = player.config || {};
-        if (player.config.petAttack === undefined) player.config.petAttack = true;   // 預設開啟攻擊模式
+        player.config.petAttack = _getPetOpt('atk', true);
+
         let box = document.getElementById('pet-custom-opts');
         if (!box) {
-            let labels = Array.from(document.querySelectorAll('label, div, span'));
-            let anchor = labels.find(el => el.children.length === 0 && el.textContent && el.textContent.includes('弓箭耗盡時自動購買'));
-            if (!anchor) return;
-            let row = anchor.closest('label') || anchor.parentElement;
-            if (!row || !row.parentElement) return;
+            // 找到「保護罩」的勾選列，將寵物選項精準插在它正上方，與「自我加速藥水 / 勇敢藥水」完全同層對齊
+            let spans = Array.from(document.querySelectorAll('span, label'));
+            let shieldEl = spans.find(el => el.children.length === 0 && el.textContent && el.textContent.trim() === '保護罩');
+            if (!shieldEl) return;
+            let shieldLabel = shieldEl.closest('label');
+            let gridContainer = shieldLabel ? shieldLabel.parentElement : null;
+            if (!gridContainer) return;
+
             box = document.createElement('div');
             box.id = 'pet-custom-opts';
-            box.className = 'grid grid-cols-2 gap-1 mt-1 pt-1 border-t border-slate-700/60 text-xs';
+            box.style.cssText = 'grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px 0; border-top: 1px solid rgba(51,65,85,0.6); border-bottom: 1px solid rgba(51,65,85,0.6); margin: 2px 0;';
             box.innerHTML = `
-                <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 select-none">
-                    <input type="checkbox" id="pet-opt-green" class="rounded bg-slate-800 border-slate-600">
+                <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="pet-opt-green">
                     <span>寵物喝綠水</span>
                 </label>
-                <label class="flex items-center gap-1.5 cursor-pointer text-amber-300 select-none">
-                    <input type="checkbox" id="pet-opt-atk" class="rounded bg-slate-800 border-slate-600">
+                <label class="flex items-center gap-1.5 cursor-pointer text-amber-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="pet-opt-atk">
                     <span>寵物攻擊模式</span>
                 </label>`;
-            row.parentElement.insertBefore(box, row.nextSibling);
-            document.getElementById('pet-opt-green').addEventListener('change', e => {
-                player.config.petAutoGreen = !!e.target.checked;
-                if (typeof saveGame === 'function') saveGame();
+            gridContainer.insertBefore(box, shieldLabel);
+
+            let gChk = document.getElementById('pet-opt-green');
+            let aChk = document.getElementById('pet-opt-atk');
+            gChk.checked = _getPetOpt('green', false);
+            aChk.checked = _getPetOpt('atk', true);
+
+            gChk.addEventListener('change', e => {
+                _setPetOpt('green', e.target.checked);
             });
-            document.getElementById('pet-opt-atk').addEventListener('change', e => {
-                player.config.petAttack = !!e.target.checked;
-                logSys(player.config.petAttack ? '🐾 寵物已切換為【主動攻擊】模式。' : '🐾 寵物已切換為【原地休息】模式。');
-                if (typeof saveGame === 'function') saveGame();
+            aChk.addEventListener('change', e => {
+                let on = e.target.checked;
+                _setPetOpt('atk', on);
+                player.config.petAttack = on;
+                logSys(on ? '🐾 寵物已切換為【主動攻擊】模式。' : '🐾 寵物已切換為【原地休息】模式。');
             });
         }
-        let gChk = document.getElementById('pet-opt-green');
-        let aChk = document.getElementById('pet-opt-atk');
-        if (gChk && gChk.checked !== !!player.config.petAutoGreen) gChk.checked = !!player.config.petAutoGreen;
-        if (aChk && aChk.checked !== (player.config.petAttack !== false)) aChk.checked = (player.config.petAttack !== false);
     } catch (e) {}
 }, 500);
