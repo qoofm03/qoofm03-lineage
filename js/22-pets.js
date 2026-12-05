@@ -1588,16 +1588,14 @@ setInterval(() => {
 
         let box = document.getElementById('pet-custom-opts');
         if (!box) {
-            // 直接找「弓箭耗盡時自動購買 1000 銀箭」那一列，插在它的正下方
+            // 找到「弓箭耗盡時自動購買 1000 銀箭」的 label，它的下一個兄弟元素就是魔法列表容器
             let labels = Array.from(document.querySelectorAll('label'));
             let arrowLabel = labels.find(el => el.textContent && el.textContent.includes('弓箭耗盡時自動購買'));
             if (!arrowLabel || !arrowLabel.parentElement) return;
-            let arrowRow = arrowLabel.parentElement;
-            if (!arrowRow || !arrowRow.parentElement) return;
 
             box = document.createElement('div');
             box.id = 'pet-custom-opts';
-            box.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 0; border-top: 1px solid rgba(71,85,105,0.6); border-bottom: 1px solid rgba(71,85,105,0.6); margin: 4px 0;';
+            box.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px 0; border-top: 1px solid rgba(71,85,105,0.6); border-bottom: 1px solid rgba(71,85,105,0.6); margin: 6px 0;';
             box.innerHTML = `
                 <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 select-none whitespace-nowrap" style="font-size:12px;">
                     <input type="checkbox" id="pet-opt-green">
@@ -1607,7 +1605,8 @@ setInterval(() => {
                     <input type="checkbox" id="pet-opt-atk">
                     <span>寵物攻擊模式</span>
                 </label>`;
-            arrowRow.parentElement.insertBefore(box, arrowRow.nextSibling);
+            // 直接插在 arrowLabel 的正後方（也就是銀箭與魔法列表之間）
+            arrowLabel.parentElement.insertBefore(box, arrowLabel.nextSibling);
 
             let gChk = document.getElementById('pet-opt-green');
             let aChk = document.getElementById('pet-opt-atk');
