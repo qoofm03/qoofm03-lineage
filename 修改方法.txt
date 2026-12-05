@@ -149,10 +149,10 @@ if (isRelic(d)) { logSys('<span class="c-relic">遺物無法賦予屬性。</spa
 if (weaponHasBaseTriggeredSkill(d, item.id)) { logSys('<span class="text-amber-300">此武器無法附加魔法。</span>'); return; }
 
 
-十八   修改寵物屬性   22-pets
-如果不懂可以問AI
-
-
+十八   修改寵物屬性   22-pets   如果不懂可以問AI
+const PET_DMG_TUNE = { basic: 1.20, skill: 1.10 };   所有寵物倍率1.20是物理傷害 1.10是魔法傷害******
+const PET_TIER_DMG_MULT = [1.14, 1.46, 1.00];   所有寵物倍率1.14是一階1.46是二階1.00是黃金龍******
+const PET_HIT_TUNE = 5;   這邊的5是寵物的基礎命中率*****
 
 
 

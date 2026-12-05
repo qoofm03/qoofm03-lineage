@@ -543,6 +543,18 @@ function summonV2Tick() {
         return;
     }
     if (!alive.length) return;
+    // 每 5 秒（50 ticks）精靈系自動回血（一般精靈 +30、強力精靈 +60、精靈王 +100）
+    if (state.ticks % 50 === 0) {
+        let healed = false;
+        for (const s of alive) {
+            if ((s.skId === 'sk_elf_summon' || s.skId === 'sk_elf_summon2') && s.hp > 0 && s.hp < s.mhp) {
+                let reg = _spiritIsKing(s.skId) ? 100 : (s.skId === 'sk_elf_summon2' ? 60 : 30);
+                s.hp = Math.min(s.mhp, s.hp + reg);
+                healed = true;
+            }
+        }
+        if (healed) renderSummonPanel(true);
+    }
     if (typeof _petInWild === 'function' && !_petInWild()) return;   // 安全區：不行動（不會有怪）
     for (const s of alive) {
         s._atkCd = (s._atkCd != null ? s._atkCd : 5) - 1;
