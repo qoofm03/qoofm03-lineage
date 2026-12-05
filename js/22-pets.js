@@ -149,8 +149,8 @@ function petDerive(p) {
         mr: Math.min(t === 2 ? 110 : g.mrCap, mr + (def.mrBonus || 0)) + (_ga ? (_ga.petMr || 0) : 0),
         mmpBonus: _gWis * 5,                                            // 精神：MP 上限 +5/點（regen/施放/顯示用有效上限）
         mpRegBonus: _gWis + (typeof petAuraSum === 'function' ? petAuraSum('petMpRAll') : 0),   // 精神：MP 恢復 +1/點；🏺 v3.7.20 蜥蜴領主的王冠：全寵物 MP 自然恢復 +5
-        atkItv: Math.max(3, Math.round(600 / def.apm)),                 // 攻擊間隔（ticks·600=每分鐘tick數）
-        castItv: def.capm > 0 ? Math.max(5, Math.round(600 / def.capm)) : 0,
+        atkItv: Math.max(3, Math.round((600 / def.apm) * ((p._hasteTicks || 0) > 0 ? 0.75 : 1))),                 // 攻擊間隔（ticks·600=每分鐘tick數·綠水加速×0.75）
+        castItv: def.capm > 0 ? Math.max(5, Math.round((600 / def.capm) * ((p._hasteTicks || 0) > 0 ? 0.75 : 1))) : 0,
         stunTicks: Math.round((def.stun || 0.58) * 10)
     };
 }
@@ -872,10 +872,13 @@ function petsTick() {
         }
         // HP<X% 喝隊長的治癒藥水（邏輯同傭兵：讀 #set-pot 藥水·缺貨可自動補貨）
         petTryPotion(p);
+        if ((p._hasteTicks || 0) > 0) p._hasteTicks--;
+        petTryGreenPotion(p);
         if (!wild || player.dead) return;
         let pst = p._statuses || {};
         if ((pst.freeze || 0) > 0 || (pst.stun || 0) > 0 || (pst.stone || 0) > 0 || (pst.sleep || 0) > 0 || (pst.paralyze || 0) > 0) return;
         if ((p._actionCd || 0) > 0) p._actionCd--;
+        if (player && player.config && player.config.petAttack === false) return;   // 休息模式：不主動攻擊與放技
         // 選目標：最近的敵人（依戰場座標；無座標退 getTarget）
         let tgt = _petPickTarget(p);
         if (!tgt) return;
@@ -1403,7 +1406,8 @@ function _petWanderStep(p, host, hostRect) {
     if (p._px == null) { p._px = 0.15 + Math.random() * 0.5; p._py = 0.6 + Math.random() * 0.3; p._wt = 0; }
     let alive = (typeof mapState !== 'undefined' && mapState.mobs) ? mapState.mobs.filter(m => m && m.curHp > 0) : [];
     let speed = 0.06 / PET_ANIM_FPS;   // 每幀移動量（約 5%/秒）
-    if (alive.length && !p._downed) {
+    let _canAtk = !(typeof player !== 'undefined' && player && player.config && player.config.petAttack === false);
+    if (alive.length && !p._downed && _canAtk) {
         // 交戰：走向目標怪（保持一小段距離）
         let tgt = alive.find(m => m.uid === p._faceMobUid) || alive[0];
         let r = (typeof _vfxSlotRect === 'function') ? _vfxSlotRect(tgt.uid) : null;
@@ -1540,3 +1544,70 @@ function petMigrateLegacy() {
         }
     } catch (e) { console.warn('petMigrateLegacy 失敗', e); }
 }
+// ---------- 十二、自訂擴充：寵物自動喝綠水 & 攻擊/休息模式 ----------
+function petTryGreenPotion(p) {
+    if (!player || !player.config || !player.config.petAutoGreen || p._downed) return;
+    if ((p._hasteTicks || 0) > 0) return;
+    let gId = Object.keys(DB.items || {}).find(k => DB.items[k] && DB.items[k].n === '自我加速藥水');
+    if (!gId) return;
+    let pdef = DB.items[gId];
+    let stack = player.inv && player.inv.find(i => i.id === gId && (i.cnt || 0) > 0);
+    if (!stack) {
+        let _buyChk = (typeof document !== 'undefined') ? document.getElementById('set-auto-buy-pot') : null;
+        if (!_buyChk || !_buyChk.checked) return;
+        let _unit = (typeof shopPrice === 'function') ? shopPrice(pdef.p || 0) : (pdef.p || 0);
+        let _need = 100;
+        if ((player.gold || 0) < _need * _unit) return;
+        player.gold -= _need * _unit;
+        gainItem(gId, _need, true, true);
+        logSys(`自動消耗 ${_need * _unit} 金幣購買了 ${_need} 瓶${pdef.n}（供寵物飲用）。`);
+        stack = player.inv.find(i => i.id === gId && (i.cnt || 0) > 0);
+        if (!stack) return;
+    }
+    stack.cnt--;
+    if (stack.cnt <= 0) player.inv = player.inv.filter(i => i.uid !== stack.uid);
+    p._hasteTicks = 3000;   // 300 秒（3000 ticks）加速狀態
+    logCombat(`寵物 <span class="text-emerald-300 font-bold">${p.form}</span> 飲用 ${pdef.n}，進入加速狀態！`, 'heal');
+}
+
+setInterval(() => {
+    try {
+        if (typeof document === 'undefined' || typeof player === 'undefined' || !player || !player.cls) return;
+        player.config = player.config || {};
+        if (player.config.petAttack === undefined) player.config.petAttack = true;   // 預設開啟攻擊模式
+        let box = document.getElementById('pet-custom-opts');
+        if (!box) {
+            let labels = Array.from(document.querySelectorAll('label, div, span'));
+            let anchor = labels.find(el => el.children.length === 0 && el.textContent && el.textContent.includes('弓箭耗盡時自動購買'));
+            if (!anchor) return;
+            let row = anchor.closest('label') || anchor.parentElement;
+            if (!row || !row.parentElement) return;
+            box = document.createElement('div');
+            box.id = 'pet-custom-opts';
+            box.className = 'grid grid-cols-2 gap-1 mt-1 pt-1 border-t border-slate-700/60 text-xs';
+            box.innerHTML = `
+                <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 select-none">
+                    <input type="checkbox" id="pet-opt-green" class="rounded bg-slate-800 border-slate-600">
+                    <span>寵物喝綠水</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-amber-300 select-none">
+                    <input type="checkbox" id="pet-opt-atk" class="rounded bg-slate-800 border-slate-600">
+                    <span>寵物攻擊模式</span>
+                </label>`;
+            row.parentElement.insertBefore(box, row.nextSibling);
+            document.getElementById('pet-opt-green').addEventListener('change', e => {
+                player.config.petAutoGreen = !!e.target.checked;
+                if (typeof saveGame === 'function') saveGame();
+            });
+            document.getElementById('pet-opt-atk').addEventListener('change', e => {
+                player.config.petAttack = !!e.target.checked;
+                logSys(player.config.petAttack ? '🐾 寵物已切換為【主動攻擊】模式。' : '🐾 寵物已切換為【原地休息】模式。');
+                if (typeof saveGame === 'function') saveGame();
+            });
+        }
+        let gChk = document.getElementById('pet-opt-green');
+        let aChk = document.getElementById('pet-opt-atk');
+        if (gChk && gChk.checked !== !!player.config.petAutoGreen) gChk.checked = !!player.config.petAutoGreen;
+        if (aChk && aChk.checked !== (player.config.petAttack !== false)) aChk.checked = (player.config.petAttack !== false);
+    } catch (e) {}
+}, 500);
