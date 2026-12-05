@@ -1588,13 +1588,11 @@ setInterval(() => {
 
         let box = document.getElementById('pet-custom-opts');
         if (!box) {
-            // 找到「保護罩」的勾選列，將寵物選項精準插在它正上方，與「自我加速藥水 / 勇敢藥水」完全同層對齊
-            let spans = Array.from(document.querySelectorAll('span, label'));
-            let shieldEl = spans.find(el => el.children.length === 0 && el.textContent && el.textContent.trim() === '保護罩');
-            if (!shieldEl) return;
-            let shieldLabel = shieldEl.closest('label');
-            let gridContainer = shieldLabel ? shieldLabel.parentElement : null;
-            if (!gridContainer) return;
+            // 直接找包含「保護罩」文字的 label，百分之百精準定位
+            let labels = Array.from(document.querySelectorAll('label'));
+            let shieldLabel = labels.find(el => el.textContent && el.textContent.replace(/\s+/g, '') === '保護罩');
+            if (!shieldLabel || !shieldLabel.parentElement) return;
+            let gridContainer = shieldLabel.parentElement;
 
             box = document.createElement('div');
             box.id = 'pet-custom-opts';
