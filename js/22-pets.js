@@ -52,7 +52,7 @@ const PET_BOOK = {
     '高等熊貓':     { kind:'spec', tier:1, lv0:1, hpUp:[18,26],  mpUp:[2,4], hpReg:20,  mpReg:10,  apm:60,    capm:68.57, stun:0.58, cha:12, evo:null, sk:[{ n:'高等熊貓爆擊', mp:18, kind:'extra', crit:true, add:10 }] },
     '超級猴子':     { kind:'spec', tier:1, lv0:1, hpUp:[13,18],   mpUp:[3,5], hpReg:10,  mpReg:10,  apm:51.43, capm:51.43, stun:0.58, cha:12, evo:null, sk:[{ n:'超級猴子氣功波', mp:15, kind:'magic', d:[2,20], ele:'none' }] },
     '高等頑皮龍':   { kind:'spec', tier:1, goldenAtk:9.00, goldenMagic:9.00, lv0:1, hpUp:[20,25], mpUp:[3,5], hpReg:20,  mpReg:20,  apm:55.38, capm:51.43, stun:0.58, cha:15, evo:null, sk:[{ n:'頑皮龍火球', mp:10, kind:'magic', d:[2,10], ele:'fire', w:50 }, { n:'頑皮龍大火球', mp:12, kind:'magic', d:[2,12], ele:'fire', w:50 }] },
-    '高等淘氣龍':   { kind:'spec', tier:1, goldenAtk:12.00, goldenMagic:12.00, lv0:1, hpUp:[20,25], mpUp:[3,5], hpReg:30,  mpReg:10,  apm:65.45, capm:0,     stun:0.58, cha:15, evo:null, sk:[] },
+    '高等淘氣龍':   { kind:'spec', tier:1, goldenAtk:10.00, goldenMagic:10.00, lv0:1, hpUp:[20,25], mpUp:[3,5], hpReg:30,  mpReg:10,  apm:65.45, capm:0,     stun:0.58, cha:15, evo:null, sk:[] },
     // ===== 黃金龍（v3.2.63：任一「一般型態」＋勝利果實可直接進化取得·與高等型態並列·Lv1 起·最終型態不可再進化）=====
     '黃金龍':       { kind:'spec', tier:2, lv0:1, hpUp:[20,25],  mpUp:[2,4], hpReg:30,  mpReg:20,  apm:72,    capm:45,    stun:0.58, cha:20, evo:null, sk:[{ n:'火焰噴射', mp:15, kind:'magic', d:[1,15], ele:'fire', aoe:true, w:50 }, { n:'火球', mp:10, kind:'magic', d:[2,10], ele:'fire', w:50 }] },
     // ===== 蜥蜴四型態（🦎 v3.6.43 用戶規格·獲得管道待補·tier0＋evo:null＝無法進化·魅力 15 比照龍系〔規格未給·暫定〕）=====
