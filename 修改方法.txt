@@ -101,6 +101,10 @@ const SPIRIT_KING   這邊是精通召喚增強的精靈王******
         for (let i = 0; i < cnt; i++) {
             ents.push({ uid: uid(), skId: skId, form: form, formGfx: gfx, ele: ele, lv: spec.lv, hp: spec.hp, mhp: spec.hp, _king: king, _atkCd: 5 + i });
         }
+以下是妖精召喚精靈強度修改   23-summons   後面dmgMult:的數字是傷害倍數1.00就是100%
+sk_elf_summon:  { lv: 40, strong: false, mrPenBase: 10, hitLvOff: 10, dmgMult: 1.00,
+sk_elf_summon2: { lv: 50, strong: true, mrPenBase: 20, hitLvOff: 20, dmgMult: 1.18,
+const SPIRIT_KING = { lv: 60, mrPenBase: 30, hitLvOff: 25, dmgMult: 1.30,
 
 
 十二   萬能藥上限修改 08-items-equip 把上限60都改成120 共8處

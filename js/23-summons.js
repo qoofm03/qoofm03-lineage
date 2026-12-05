@@ -369,19 +369,19 @@ function necroSkeletonTick() {
 //   傷害設計：單發＝原 DPS×攻擊間隔（攻速慢→單發重）；強力/精靈王再依 HP 曲線反比（血厚傷低·(基準HP/自身HP)^0.7：風最坦最輕·水火最痛）。
 //   欄位：dice=[顆數,面數]·scale=固定值除數(魅力×等級/scale·可小數)·hp/aspd 依屬性。
 const SPIRIT_DEF = {
-    sk_elf_summon:  { lv: 40, strong: false, mrPenBase: 10, hitLvOff: 10, dmgMult: 1.00, ele: {
+    sk_elf_summon:  { lv: 40, strong: false, mrPenBase: 10, hitLvOff: 10, dmgMult: 0.10, ele: {
         water: { hp: 600, aspd: 16, dice: [2, 38], scale: 11 },
         wind:  { hp: 600, aspd: 16, dice: [2, 38], scale: 11 },
         fire:  { hp: 500, aspd: 15, dice: [2, 33], scale: 12.5 },
         earth: { hp: 700, aspd: 15, dice: [2, 33], scale: 12.5 } } },
-    sk_elf_summon2: { lv: 50, strong: true, mrPenBase: 20, hitLvOff: 20, dmgMult: 1.18, ele: {
+    sk_elf_summon2: { lv: 50, strong: true, mrPenBase: 20, hitLvOff: 20, dmgMult: 0.20, ele: {
         water: { hp: 1200, aspd: 16, dice: [3, 48], scale: 5.5 },
         fire:  { hp: 1000, aspd: 15, dice: [3, 43], scale: 6.2 },
         earth: { hp: 1500, aspd: 15, dice: [3, 40], scale: 6.6 },
         wind:  { hp: 1200, aspd: 16, dice: [3, 42], scale: 6.3 } } }
 };
 // 👑 精靈王（精靈精通專屬）：HP＝強力×2 循曲線·單發約強力 1.6 倍；攻擊命中後 15% 機率釋放「同屬性全體法術」（每目標約半發威力·吃魔抗/剋制）
-const SPIRIT_KING = { lv: 60, mrPenBase: 30, hitLvOff: 25, dmgMult: 1.30,
+const SPIRIT_KING = { lv: 60, mrPenBase: 30, hitLvOff: 25, dmgMult: 0.30,
     aoe: { p: 0.15, names: { water: '冰雪暴', fire: '火風暴', wind: '龍捲風', earth: '震裂術' } },
     ele: {
         water: { hp: 2200, aspd: 16, dice: [4, 54], scale: 3.9 },
