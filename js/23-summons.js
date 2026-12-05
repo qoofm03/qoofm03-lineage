@@ -543,14 +543,30 @@ function summonV2Tick() {
         return;
     }
     if (!alive.length) return;
-    // 每 5 秒（50 ticks）精靈系自動回血（一般精靈 +30、強力精靈 +60、精靈王 +100）
+    // 每 5 秒（50 ticks）自動回血（精靈系＋52級以上法師召喚物分級回血）
     if (state.ticks % 50 === 0) {
         let healed = false;
         for (const s of alive) {
-            if ((s.skId === 'sk_elf_summon' || s.skId === 'sk_elf_summon2') && s.hp > 0 && s.hp < s.mhp) {
-                let reg = _spiritIsKing(s.skId) ? 100 : (s.skId === 'sk_elf_summon2' ? 60 : 30);
-                s.hp = Math.min(s.mhp, s.hp + reg);
-                healed = true;
+            if (s.hp > 0 && s.hp < s.mhp) {
+                let reg = 0;
+                if (s.skId === 'sk_elf_summon' || s.skId === 'sk_elf_summon2') {
+                    reg = _spiritIsKing(s.skId) ? 100 : (s.skId === 'sk_elf_summon2' ? 60 : 30);
+                } else if (s.skId === 'sk_summon') {
+                    if (s.form === '黑豹') reg = 150;
+                    else if (s.form === '變形怪首領' || s.form === '巨大牛人') reg = 100;
+                    else {
+                        let info = _sumTierOf(s.form);
+                        let req = info ? info.tier.reqLv : 0;
+                        if (req === 52) reg = 30;
+                        else if (req === 56) reg = 40;
+                        else if (req === 60) reg = 50;
+                        else if (req === 64) reg = 60;
+                    }
+                }
+                if (reg > 0) {
+                    s.hp = Math.min(s.mhp, s.hp + reg);
+                    healed = true;
+                }
             }
         }
         if (healed) renderSummonPanel(true);
