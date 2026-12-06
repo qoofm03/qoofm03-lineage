@@ -2598,29 +2598,26 @@ function renderInGameTradToggle() {
     let hasRing = hasTeleportControlRing();
     if (!hasRing && player.autoBossTeleport) player.autoBossTeleport = false;
     box.innerHTML = `
-    <div class="flex flex-col gap-2.5">
+    <div class="flex flex-col gap-2">
         <div>
             <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
                 <input type="checkbox" id="chk-ingame-trad" class="w-4 h-4 cursor-pointer" ${player.traditionalMode ? 'checked' : ''} onchange="player.traditionalMode=this.checked; if(typeof saveGame==='function') saveGame(); if(typeof logSys==='function') logSys(this.checked ? '<span class=\\'text-amber-300 font-bold\\'>🏛️ 已開啟傳統模式（之後獲得的裝備自帶 +1~+12）。</span>' : '<span class=\\'text-slate-400\\'>🏛️ 已關閉傳統模式（之後獲得的裝備恢復 +0）。</span>');">
                 <span>傳統模式(商店購買維持+0)</span>
             </label>
-            <div class="text-xs text-slate-400 mt-1 pl-6">(打怪/製作/潘朵拉裝備隨機強化)</div>
+            <div class="text-xs text-slate-400 mt-0.5 pl-6">(打怪/製作/潘朵拉裝備隨機強化)</div>
         </div>
-        <div class="border-t border-slate-700 pt-2.5 flex flex-col gap-2">
+        <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
+            <input type="checkbox" id="chk-auto-boss-tp" class="w-4 h-4 cursor-pointer" ${player.autoBossTeleport ? 'checked' : ''} onchange="toggleAutoBossTeleport(this.checked)">
+            <span>傳送戒指自動找BOSS${hasRing ? '(已偵測到戒指)' : '(需持有傳送控制戒指)'}</span>
+        </label>
+        <div>
             <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
-                <input type="checkbox" id="chk-auto-boss-tp" class="w-4 h-4 cursor-pointer" ${player.autoBossTeleport ? 'checked' : ''} onchange="toggleAutoBossTeleport(this.checked)">
-                <span>傳送戒指自動找BOSS${hasRing ? '(已偵測到戒指)' : '(需持有傳送控制戒指)'}</span>
+                <input type="checkbox" id="chk-auto-buy-bosstp" class="w-4 h-4 cursor-pointer" ${player.autoBuyBossTp !== false ? 'checked' : ''} onchange="player.autoBuyBossTp=this.checked; if(typeof saveGame==='function') saveGame();">
+                <span>瞬移卷軸自動購買(補100張)</span>
             </label>
-            <div>
-                <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
-                    <input type="checkbox" id="chk-auto-buy-bosstp" class="w-4 h-4 cursor-pointer" ${player.autoBuyBossTp !== false ? 'checked' : ''} onchange="player.autoBuyBossTp=this.checked; if(typeof saveGame==='function') saveGame();">
-                    <span>瞬移卷軸自動購買(補100張)</span>
-                </label>
-                <div class="text-xs text-slate-400 mt-1 pl-6 leading-relaxed">
-                    野外/地監若場上沒有BOSS<br>
-                    每5秒自動使用瞬移卷軸<br>
-                    (發現BOSS自動停下攻擊)
-                </div>
+            <div class="text-xs text-slate-400 mt-0.5 pl-6 leading-relaxed">
+                野外/地監若場上沒有BOSS 每5秒自動使用<br>
+                瞬移卷軸 (發現BOSS自動停下攻擊)
             </div>
         </div>
     </div>`;
