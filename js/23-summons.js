@@ -349,6 +349,11 @@ function necroSkeletonTick() {
     });
     let alive = _necroSkeletonsV2.filter(s => !s._downed && (s.hp || 0) > 0);
     for (const s of alive) {
+        if ((s._hasteTicks || 0) > 0) s._hasteTicks--;
+        if (typeof summonTryGreenPotion === 'function') summonTryGreenPotion(s);
+    }
+    if (player && player.config && player.config.summonAttack === false) return;
+    for (const s of alive) {
         let owner = _necroOwnerByKey(s._necroOwnerKey);
         s._atkCd = (s._atkCd != null ? s._atkCd : 5) - 1;
         if (s._atkCd > 0) continue;
@@ -409,10 +414,15 @@ function _spiritDerive(s) {
 }
 // 依實體所屬技能分派衍生數值（攻速/防禦；召喚術另含傷害）
 function _sumDeriveAny(s, owner) {
-    if (s && s._necroSkeleton) return _necroSkeletonDerive(s, owner);
-    if (s.skId === 'sk_zombie') return _zmbDerive(s, owner);
-    if (s.skId === 'sk_elf_summon' || s.skId === 'sk_elf_summon2') return _spiritDerive(s);
-    return _sumDerive(s, owner);   // 🧙 v3.2.24 單價恆定＝基準/cap·與在場隻數無關（_squadSize 已停用）
+    let d;
+    if (s && s._necroSkeleton) d = _necroSkeletonDerive(s, owner);
+    else if (s.skId === 'sk_zombie') d = _zmbDerive(s, owner);
+    else if (s.skId === 'sk_elf_summon' || s.skId === 'sk_elf_summon2') d = _spiritDerive(s);
+    else d = _sumDerive(s, owner);
+    if (d && s && (s._hasteTicks || 0) > 0 && d.aspd) {
+        d = Object.assign({}, d, { aspd: Math.max(3, Math.round(d.aspd * 0.75)) });
+    }
+    return d;
 }
 const SUMMON_V2_SKILLS = ['sk_summon', 'sk_zombie', 'sk_elf_summon', 'sk_elf_summon2'];
 const SUMMON_V2_TITLES = { sk_summon: '召喚物', sk_zombie: '殭屍隨從', sk_elf_summon: '精靈', sk_elf_summon2: '精靈' };
@@ -571,7 +581,12 @@ function summonV2Tick() {
         }
         if (healed) renderSummonPanel(true);
     }
+    for (const s of alive) {
+        if ((s._hasteTicks || 0) > 0) s._hasteTicks--;
+        if (typeof summonTryGreenPotion === 'function') summonTryGreenPotion(s);
+    }
     if (typeof _petInWild === 'function' && !_petInWild()) return;   // 安全區：不行動（不會有怪）
+    if (player && player.config && player.config.summonAttack === false) return;   // 休息模式：不主動攻擊
     for (const s of alive) {
         s._atkCd = (s._atkCd != null ? s._atkCd : 5) - 1;
         if (s._atkCd > 0) continue;
@@ -865,3 +880,87 @@ function chooseSummon(name) {
     // v3.2.40 稽核修：明確施放 sk_summon——原 summonV2Recast() 施的是當前技能，造屍術/屬性精靈在場時會誤重施它白花 MP
     if (player._summonV2On && summonV2ActiveSk() === 'sk_summon' && summonV2List().some(s => !s._downed && s.form !== (name || summonV2ActiveForm())) && typeof castSkill === 'function') castSkill('sk_summon');
 }
+// ---------- 六、自訂擴充：召喚物自動喝綠水 & 攻擊/休息模式 ----------
+function _getSumOpt(k, defVal) {
+    try {
+        let v = localStorage.getItem('fb5_sum_opt_' + k);
+        return v === null ? defVal : (v === '1');
+    } catch (e) { return defVal; }
+}
+function _setSumOpt(k, val) {
+    try { localStorage.setItem('fb5_sum_opt_' + k, val ? '1' : '0'); } catch (e) {}
+}
+
+function summonTryGreenPotion(s) {
+    if (!_getSumOpt('green', false) || !s || s._downed) return;
+    if ((s._hasteTicks || 0) > 0) return;
+    let gId = Object.keys(DB.items || {}).find(k => DB.items[k] && DB.items[k].n === '自我加速藥水');
+    if (!gId) return;
+    let pdef = DB.items[gId];
+    let stack = player.inv && player.inv.find(i => i.id === gId && (i.cnt || 0) > 0);
+    if (!stack) {
+        let _buyChk = (typeof document !== 'undefined') ? document.getElementById('set-auto-buy-pot') : null;
+        if (!_buyChk || !_buyChk.checked) return;
+        let _unit = (typeof shopPrice === 'function') ? shopPrice(pdef.p || 0) : (pdef.p || 0);
+        let _need = 100;
+        if ((player.gold || 0) < _need * _unit) return;
+        player.gold -= _need * _unit;
+        gainItem(gId, _need, true, true);
+        logSys(`自動消耗 ${_need * _unit} 金幣購買了 ${_need} 瓶${pdef.n}（供召喚物飲用）。`);
+        stack = player.inv.find(i => i.id === gId && (i.cnt || 0) > 0);
+        if (!stack) return;
+    }
+    stack.cnt--;
+    if (stack.cnt <= 0) player.inv = player.inv.filter(i => i.uid !== stack.uid);
+    s._hasteTicks = 3000;   // 300 秒（3000 ticks）加速狀態
+    logCombat(`召喚物 <span class="text-purple-300 font-bold">${s.form}</span> 飲用 ${pdef.n}，進入加速狀態！`, 'heal');
+}
+
+setInterval(() => {
+    try {
+        if (typeof document === 'undefined' || typeof player === 'undefined' || !player || !player.cls) return;
+        player.config = player.config || {};
+        player.config.summonAttack = _getSumOpt('atk', true);
+
+        let box = document.getElementById('sum-custom-opts');
+        if (!box) {
+            // 優先插在「寵物喝綠水 / 寵物攻擊模式」正下方；若找不到則退回「銀箭」正下方
+            let petBox = document.getElementById('pet-custom-opts');
+            let anchor = petBox;
+            if (!anchor) {
+                let labels = Array.from(document.querySelectorAll('label'));
+                anchor = labels.find(el => el.textContent && el.textContent.includes('弓箭耗盡時自動購買'));
+            }
+            if (!anchor || !anchor.parentElement) return;
+
+            box = document.createElement('div');
+            box.id = 'sum-custom-opts';
+            box.style.cssText = 'grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding-top: 4px; margin-top: 2px;';
+            box.innerHTML = `
+                <label class="flex items-center gap-1.5 cursor-pointer text-cyan-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="sum-opt-green">
+                    <span>召喚物喝綠水</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-purple-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="sum-opt-atk">
+                    <span>召喚物攻擊模式</span>
+                </label>`;
+            anchor.parentElement.insertBefore(box, anchor.nextSibling);
+
+            let gChk = document.getElementById('sum-opt-green');
+            let aChk = document.getElementById('sum-opt-atk');
+            gChk.checked = _getSumOpt('green', false);
+            aChk.checked = _getSumOpt('atk', true);
+
+            gChk.addEventListener('change', e => {
+                _setSumOpt('green', e.target.checked);
+            });
+            aChk.addEventListener('change', e => {
+                let on = e.target.checked;
+                _setSumOpt('atk', on);
+                player.config.summonAttack = on;
+                logSys(on ? '🧙 召喚物已切換為【主動攻擊】模式。' : '🧙 召喚物已切換為【原地休息】模式。');
+            });
+        }
+    } catch (e) {}
+}, 500);
