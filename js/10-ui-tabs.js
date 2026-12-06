@@ -2602,7 +2602,7 @@ function renderInGameTradToggle() {
         <div>
             <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
                 <input type="checkbox" id="chk-ingame-trad" class="w-4 h-4 cursor-pointer" ${player.traditionalMode ? 'checked' : ''} onchange="player.traditionalMode=this.checked; if(typeof saveGame==='function') saveGame(); if(typeof logSys==='function') logSys(this.checked ? '<span class=\\'text-amber-300 font-bold\\'>🏛️ 已開啟傳統模式（之後獲得的裝備自帶 +1~+12）。</span>' : '<span class=\\'text-slate-400\\'>🏛️ 已關閉傳統模式（之後獲得的裝備恢復 +0）。</span>');">
-                <span>傳統模式(商店購買維持+0)</span>
+                <span>傳統模式<span class="text-slate-400 text-xs font-normal">(商店購買維持+0)</span></span>
             </label>
             <div class="text-xs text-slate-400 mt-0.5" style="padding-left: 24px;">(打怪/製作/潘朵拉裝備隨機強化)</div>
         </div>
