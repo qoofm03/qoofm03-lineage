@@ -386,9 +386,9 @@ function _ffFastCompress() {
                     let isEquip = !d.isArrow && (d.type === 'wpn' || d.type === 'arm' || d.type === 'acc');
                     if (isEquip) {
                         let capQty = Math.min(extraQty, 200);
-                        for (let q = 0; q < capQty; q++) gainItem(id, 1, false, true);
+                        for (let q = 0; q < capQty; q++) gainItem(id, 1, true, false);
                     } else {
-                        gainItem(id, extraQty, false, true);
+                        gainItem(id, extraQty, true, false);
                     }
                 }
             } else if (diff < 0) {
