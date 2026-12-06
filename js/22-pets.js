@@ -1405,8 +1405,10 @@ function _petWanderStep(p, host, hostRect) {
     // 位置以 0..1 正規化（x 4%~96%·y 55%~95% 地面帶）
     if (p._px == null) { p._px = 0.15 + Math.random() * 0.5; p._py = 0.6 + Math.random() * 0.3; p._wt = 0; }
     let alive = (typeof mapState !== 'undefined' && mapState.mobs) ? mapState.mobs.filter(m => m && m.curHp > 0) : [];
-    let speed = 0.06 / PET_ANIM_FPS;   // 每幀移動量（約 5%/秒）
-    let _canAtk = !(typeof player !== 'undefined' && player && player.config && player.config.petAttack === false);
+    let _hasteMul = ((p._hasteTicks || 0) > 0) ? 1.33 : 1;
+    let _pantherMul = (p.form === '黑豹') ? 2.8 : 1;   // 單獨加快黑豹移動速度，其他寵物維持原速
+    let speed = (0.06 / PET_ANIM_FPS) * _hasteMul * _pantherMul;
+    let _canAtk = !(typeof player !== 'undefined' && player && player.config && (p.skId ? player.config.summonAttack === false : player.config.petAttack === false));
     if (alive.length && !p._downed && _canAtk) {
         // 交戰：走向目標怪（保持一小段距離）
         let tgt = alive.find(m => m.uid === p._faceMobUid) || alive[0];
@@ -1472,14 +1474,15 @@ function _petAnimApply() {
             el.style.left = (p._px * 100) + '%';
             el.style.top = (p._py * 100) + '%';
             // 動作選擇：倒地=death 末幀 hold；單次動作(attack/skill/hurt/death)播完回 walk/idle
+            let _fps = (p.form === '黑豹') ? 14 : PET_ANIM_FPS;   // 單獨加快黑豹揮爪與奔跑動畫幀率
             let act = null, f = 0;
             if (p._downed) {
                 let seq = a.death;
-                if (seq) { let ff = Math.floor((Date.now() - ((p._animAct && p._animAct.t) || 0)) / (1000 / PET_ANIM_FPS)); act = 'death'; f = Math.min(seq.length - 1, ff); }
+                if (seq) { let ff = Math.floor((Date.now() - ((p._animAct && p._animAct.t) || 0)) / (1000 / _fps)); act = 'death'; f = Math.min(seq.length - 1, ff); }
             } else if (p._animAct) {
                 let k = p._animAct.k, seq = a[k] || (k === 'skill' ? a.attack : null);
                 if (seq) {
-                    let ff = Math.floor((Date.now() - p._animAct.t) / (1000 / PET_ANIM_FPS));
+                    let ff = Math.floor((Date.now() - p._animAct.t) / (1000 / _fps));
                     if (ff < seq.length) { act = a[k] ? k : 'attack'; f = ff; } else p._animAct = null;
                 } else p._animAct = null;
             }
@@ -1487,7 +1490,7 @@ function _petAnimApply() {
                 let seq = (p._moving && a.walk) ? a.walk : a.idle;
                 act = (p._moving && a.walk) ? 'walk' : 'idle';
                 let ofs = 0; { let s = String(p.uid); for (let j = 0; j < s.length; j++) ofs += s.charCodeAt(j); }
-                f = (Math.floor(Date.now() / (1000 / PET_ANIM_FPS)) + ofs) % seq.length;
+                f = (Math.floor(Date.now() / (1000 / _fps)) + ofs) % seq.length;
             }
             let seq = a[act]; if (!seq || !seq[f]) continue;
             let im = el.querySelector('.pet-body'), sh = el.querySelector('.pet-shadow');

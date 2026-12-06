@@ -61,7 +61,7 @@ const SUMMON_TIERS = [
     { reqLv: 72, reqCha: 36, div: 36, cap: 3, ringCap: 3, premium: 1.2, mobs: [
         { n: '巨大牛人', lv: 53, hp: 2500, aspd: 15, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '寒冰鎚', ele: 'water', heavy: 1.6, slow: true }] } ] },
     { reqLv: 72, reqCha: 44, div: 44, cap: 2, ringCap: 2, premium: 1.3, mobs: [
-        { n: '黑豹', lv: 63, hp: 3000, aspd: 22, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '地面震裂', ele: 'earth', heavy: 1.6, stun: true }] } ] }
+        { n: '黑豹', lv: 63, hp: 3000, aspd: 14, ring: true, proc: [{ kind: 'magic', p: 0.20, name: '地面震裂', ele: 'earth', heavy: 1.6, stun: true }] } ] }
 ];
 const SUMMON_NO_RING_MAX_LV = 52;   // 無戒指：固定召喚「已解鎖最高階」預設怪，上限 52 魔熊階
 
