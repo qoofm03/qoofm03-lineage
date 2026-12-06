@@ -2608,12 +2608,12 @@ function renderInGameTradToggle() {
         </div>
         <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
             <input type="checkbox" id="chk-auto-boss-tp" class="w-4 h-4 cursor-pointer" ${player.autoBossTeleport ? 'checked' : ''} onchange="toggleAutoBossTeleport(this.checked)">
-            <span>傳送戒指自動找BOSS${hasRing ? '(已偵測到戒指)' : '(需持有傳送控制戒指)'}</span>
+            <span>傳送戒指自動找BOSS${hasRing ? '<span class="text-emerald-400 text-xs font-normal">(已偵測到戒指)</span>' : '<span class="text-slate-400 text-xs font-normal">(需持有傳送控制戒指)</span>'}</span>
         </label>
         <div>
             <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-bold text-sm">
                 <input type="checkbox" id="chk-auto-buy-bosstp" class="w-4 h-4 cursor-pointer" ${player.autoBuyBossTp !== false ? 'checked' : ''} onchange="player.autoBuyBossTp=this.checked; if(typeof saveGame==='function') saveGame();">
-                <span>瞬移卷軸自動購買(補100張)</span>
+                <span>瞬移卷軸自動購買<span class="text-slate-400 text-xs font-normal">(補100張)</span></span>
             </label>
             <div class="text-xs text-slate-400 mt-0.5 pl-6 leading-relaxed">
                 野外/地監若場上沒有BOSS 每5秒自動使用<br>
