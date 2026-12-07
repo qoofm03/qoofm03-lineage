@@ -1971,7 +1971,7 @@ function autoSellJunk(manual) {   // manual=true → 玩家按「一鍵賣出」
     let toSell = player.inv.filter(i => {
         let d = DB.items[i.id];
         if (i.junk && !i.junkSince) i.junkSince = _now;
-        return i.junk && !i.lock && d && !d.noSell && (manual || (_now - i.junkSince >= _delayMs));
+        return i.junk && !i.lock && d && (manual || (_now - i.junkSince >= _delayMs));
     });
     if (toSell.length === 0) { if (manual) logSys('<span class="text-slate-400">目前沒有標記為廢品的物品可賣出（請先在 武器／防具／道具 分頁用「🗑️ 快速廢品」標記）。</span>'); return; }   // 無廢品→自動靜默、手動給提示
     let totalGold = 0, totalCount = 0;
@@ -2047,7 +2047,17 @@ function _saveGlobalAutoSellSettings(enabled){
     else _lsRemove(AUTOSELL_GLOBAL_KEY);
 }
 // 功能1：娃娃硬保護——原資料雖註明不可販賣，部分項目未帶 noSell/noJunk；資料表載入後統一補上。
-Object.values(DB.items).forEach(d=>{if(d&&(d.doll||d.slot==='doll')){d.noSell=true;d.noJunk=true;}});
+Object.values(DB.items).forEach(d=>{
+    if(!d) return;
+    if(d.doll || d.slot === 'doll') {
+        delete d.noSell;
+        delete d.noJunk;
+        if(!d.p) d.p = (d.dollTier || 1) * 100000;   // 依娃娃階級給予定價（賣價為30%，例如6階娃娃可賣18萬金幣）
+    }
+    if(d.remains) {
+        delete d.noJunk;   // 解除席琳遺骸的「禁止標記廢品」限制
+    }
+});
 // 功能3/4：保護製作素材裝備——掃全部製作配方，算出「每種當素材的裝備」需求量（保留可製作 N 次的份量）
 let _craftEquipNeedCache=null;
 function _craftEquipNeeds(){
