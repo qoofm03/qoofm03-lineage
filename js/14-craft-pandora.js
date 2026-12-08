@@ -482,6 +482,82 @@ function renderUniversalCraft(div, npcId) {
     if (npcId === 'npc_lumiel') div.innerHTML += buildLumielCraftHTML();   // ⚔️ 琉米埃爾：在通用配方下方附加神聖執行團裝備客製製作區
     if (npcId === 'npc_mystic_mage') div.innerHTML += buildMysticWandCraftHTML();   // 🔷🔶 神秘的魔法師：鋼鐵瑪那魔杖客製製作區（該 NPC 無通用配方）
     if (npcId === 'npc_zeus_golem') div.innerHTML += buildSlayerCraftHTML();   // 🔥 宙斯之熔岩高崙：在通用配方下方附加滅魔裝備客製製作區
+    if (npcId === 'npc_norse') div.innerHTML += buildNorsePetShopHTML();   // 🐾 諾斯：寵物直接購買區（接在寵物米索莉盔甲下方）
+}
+
+// ===== 🐾 諾斯（亞丁）寵物購買列表 =====
+const NORSE_PET_SHOP = [
+    { form: '牧羊犬',   price: 1000000 },
+    { form: '熊',       price: 1000000 },
+    { form: '杜賓狗',   price: 1000000 },
+    { form: '狼',       price: 1000000 },
+    { form: '哈士奇',   price: 1000000 },
+    { form: '柯利',     price: 1000000 },
+    { form: '貓',       price: 1000000 },
+    { form: '浣熊',     price: 1000000 },
+    { form: '小獵犬',   price: 1000000 },
+    { form: '聖伯納犬', price: 1000000 },
+    { form: '狐狸',     price: 1000000 },
+    { form: '暴走兔',   price: 1000000 },
+    { form: '高麗幼犬', price: 1000000 },
+    { form: '袋鼠',     price: 1000000 },
+    { form: '熊貓',     price: 1000000 },
+    { form: '猴子',     price: 1000000 },
+    { form: '虎男',     price: 3000000 }
+];
+function buildNorsePetShopHTML() {
+    let curCnt = (typeof petRoster === 'function') ? petRoster().length : 0;
+    let maxCnt = (typeof PET_STORAGE_MAX !== 'undefined') ? PET_STORAGE_MAX : 200;
+    let html = `<div class="text-amber-300 font-bold text-sm mt-4 mb-2 px-1 border-t border-slate-700 pt-3">🐾 寵物領養購買（直接送往包武／奧斯丁寵物保管，目前保管 ${curCnt}/${maxCnt} 隻）</div>`;
+    NORSE_PET_SHOP.forEach((it, idx) => {
+        let def = (typeof PET_BOOK !== 'undefined' && PET_BOOK[it.form]) || {};
+        let kindTxt = (typeof PET_KIND_LABEL !== 'undefined' && PET_KIND_LABEL[def.kind]) || '';
+        let thumb = 'assets/anim/' + encodeURIComponent(it.form) + '/d6/idle_0.png';
+        let afford = (player.gold || 0) >= it.price;
+        let full = curCnt >= maxCnt;
+        let canBuy = afford && !full;
+        let goldColor = afford ? 'text-green-400' : 'text-red-400';
+        html += `
+        <div class="list-item bg-slate-800 rounded mb-2 border border-slate-700 p-3 hover:bg-slate-700 transition-colors" style="display:flex !important; justify-content:space-between !important; align-items:center !important; width:100% !important; box-sizing:border-box !important;">
+            <div class="flex items-center gap-4 min-w-0 flex-1">
+                <div class="w-12 h-12 bg-slate-900 rounded border border-slate-600 flex items-center justify-center shrink-0">
+                    <img src="${thumb}" onerror="this.style.display='none';" class="w-10 h-10 object-contain pointer-events-none" style="image-rendering:pixelated;">
+                </div>
+                <div class="flex flex-col items-start gap-1.5">
+                    <span class="text-emerald-300 font-bold text-lg leading-none truncate">${it.form} <span class="text-slate-400 text-xs font-normal">（Lv.${def.lv0 || 5}・${kindTxt}・魅力需求 ${def.cha || 6}）</span></span>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-slate-400 text-sm">需求：</span>
+                        <span class="text-sm font-bold leading-none"><span class="${goldColor}">${(player.gold || 0).toLocaleString()}</span>/${it.price.toLocaleString()} 金幣</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button class="btn ${canBuy ? 'bg-blue-700 hover:bg-blue-600 border-blue-500' : 'bg-slate-700 border-slate-600 opacity-60 cursor-not-allowed'} py-2 px-6 font-bold shadow" ${canBuy ? '' : 'disabled'} onclick="buyNorsePet(${idx})">${full ? '保管已滿' : '購買'}</button>
+            </div>
+        </div>`;
+    });
+    return html;
+}
+function buyNorsePet(idx) {
+    let it = NORSE_PET_SHOP[idx];
+    if (!it || typeof petStoreAdd !== 'function') return;
+    if ((player.gold || 0) < it.price) {
+        logSys(`<span class="text-red-400 font-bold">金幣不足，無法購買 ${it.form}（需要 ${it.price.toLocaleString()} 金幣）。</span>`);
+        return;
+    }
+    if (petRoster().length >= PET_STORAGE_MAX) {
+        logSys(`<span class="text-red-400 font-bold">寵物保管已滿（上限 ${PET_STORAGE_MAX} 隻），無法購買 ${it.form}。</span>`);
+        return;
+    }
+    player.gold -= it.price;
+    let added = petStoreAdd(it.form, `向諾斯花費 ${it.price.toLocaleString()} 金幣購買`);
+    if (!added) {
+        player.gold += it.price;   // 若寫入失敗自動退還金幣
+        return;
+    }
+    updateUI();
+    if (typeof saveGame === 'function') saveGame();
+    renderUniversalCraft(document.getElementById('interaction-content'), 'npc_norse');
 }
 
 // ===== 👑 惡魔王武器客製製作（炎魔之影）：消耗 +11 以上「指定」惡魔武器，繼承其強化值／詞綴／席琳套裝效果；不支援席琳製作 =====
