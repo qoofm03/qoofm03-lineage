@@ -663,6 +663,23 @@ function petToggleLock(uidv) {
     logSys(`<span class="${p.locked ? 'text-amber-300' : 'text-slate-300'}">${petDisplayName(p)} 已${p.locked ? '鎖定，不會顯示放生選項' : '解除鎖定'}。</span>`);
     let _d = document.getElementById('interaction-content'); if (_d) renderPetStorageNPC(_d);
 }
+function petMoveOrder(uidv, dir) {
+    _petRosterResync();
+    let list = petRoster();
+    let idx = list.findIndex(p => p && p.uid === uidv);
+    if (idx < 0) return;
+    let target = idx + (dir < 0 ? -1 : 1);
+    if (target < 0 || target >= list.length) return;
+    let before = JSON.parse(JSON.stringify(list));
+    let tmp = list[idx];
+    list[idx] = list[target];
+    list[target] = tmp;
+    petMarkDirty();
+    if (!_petCommitRosterOnly(before)) return;
+    try { renderSquadPanel(); } catch (e) {}
+    let _d = document.getElementById('interaction-content');
+    if (_d && _d.querySelector('[data-petui]')) renderPetStorageNPC(_d);
+}
 // 🐉 v3.2.63 進化樹改制：只有「一般型態(tier 0)」可進化，並有兩條路——①進化果實→對應高等(def.evo) ②勝利果實→黃金龍。
 //   高等型態(tier 1)與黃金龍皆為最終型態、不可再進化。回傳本寵物的可進化選項清單 [{fruitId, target}]。
 function petEvoOptions(p) {
@@ -1267,7 +1284,7 @@ function renderPetStorageNPC(div, confirmUid) {
     let scrollState = _petStorageScrollState(div);
     let list = petRoster();
     let cha = (player.d && player.d.cha) || 0;
-    let rows = list.map(p => {
+    let rows = list.map((p, idx) => {
         let def = PET_BOOK[p.form] || {};
         let d = petDerive(p) || {};
         let cb = petCharmCombatBonus();
@@ -1288,8 +1305,16 @@ function renderPetStorageNPC(div, confirmUid) {
                 </span>
             </div>`;
         }
+        let isFirst = (idx === 0), isLast = (idx === list.length - 1);
+        let lockIconHtml = p.locked
+            ? '<span>🔒</span>'
+            : '<span style="filter:grayscale(1) opacity(0.55);">🔓</span>';
         return `<div class="flex items-center gap-2 bg-slate-800 border ${isOut ? 'border-emerald-600' : 'border-slate-600'} rounded px-2 py-1.5 text-sm"${otherOut ? ' style="opacity:.5;filter:grayscale(.9);" title="其他角色出戰中，無法選取——請由原角色收回"' : ''}>
-            <button type="button" onclick="petToggleLock('${p.uid}')" ${otherOut ? 'disabled' : ''} class="btn shrink-0" style="width:24px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;background:${p.locked ? 'linear-gradient(135deg,#713f12,#a16207)' : '#1e293b'};border-color:${p.locked ? '#eab308' : '#475569'};color:${p.locked ? '#fef3c7' : '#94a3b8'};${otherOut ? 'opacity:.4;' : ''}" title="${otherOut ? '其他角色出戰中，無法修改' : (p.locked ? '解除鎖定' : '鎖定寵物並隱藏放生選項')}" aria-label="${p.locked ? '解除鎖定' : '鎖定寵物'}">${p.locked ? '🔒' : '🔓'}</button>
+            <button type="button" onclick="petToggleLock('${p.uid}')" ${otherOut ? 'disabled' : ''} class="btn shrink-0" style="width:24px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;font-size:14px;background:${p.locked ? 'linear-gradient(135deg,#713f12,#a16207)' : '#1e293b'};border-color:${p.locked ? '#eab308' : '#475569'};color:${p.locked ? '#fef3c7' : '#94a3b8'};${otherOut ? 'opacity:.4;' : ''}" title="${otherOut ? '其他角色出戰中，無法修改' : (p.locked ? '解除鎖定' : '鎖定寵物並隱藏放生選項')}" aria-label="${p.locked ? '解除鎖定' : '鎖定寵物'}">${lockIconHtml}</button>
+            <span class="flex flex-col gap-0.5 shrink-0">
+                <button type="button" onclick="petMoveOrder('${p.uid}',-1)" ${isFirst ? 'disabled' : ''} class="btn" style="width:18px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;background:#1e293b;border-color:#475569;color:${isFirst ? '#475569' : '#cbd5e1'};${isFirst ? 'opacity:.35;cursor:not-allowed;' : ''}" title="向上移動順序">▲</button>
+                <button type="button" onclick="petMoveOrder('${p.uid}',1)" ${isLast ? 'disabled' : ''} class="btn" style="width:18px;height:16px;padding:0;display:flex;align-items:center;justify-content:center;font-size:9px;line-height:1;background:#1e293b;border-color:#475569;color:${isLast ? '#475569' : '#cbd5e1'};${isLast ? 'opacity:.35;cursor:not-allowed;' : ''}" title="向下移動順序">▼</button>
+            </span>
             <span class="shrink-0" style="width:44px;height:40px;display:flex;align-items:center;justify-content:center;overflow:hidden;"><img src="${thumb}" alt="" style="max-width:44px;max-height:40px;image-rendering:pixelated;" onerror="this.style.display='none'"></span>
             <span class="flex-1 min-w-0">
                 <span class="font-bold ${isOut ? 'text-emerald-300' : 'text-white'}">${p.form}</span>
