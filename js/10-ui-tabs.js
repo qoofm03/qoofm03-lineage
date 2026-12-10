@@ -1649,10 +1649,10 @@ function _quickEnhanceUnit(d, startEn, goal, scrollStacks, useBless) {
         let st = scrollStacks[scrollId];
         if (!st || st.cnt <= 0) break;   // 卷軸用盡：停在目前等級（不爆裝）
         st.cnt -= 1; used += 1;
-        let _oc = enhanceRollOutcome(d, en);   // 🏰 天堂經典衝裝規則（機率單一真相 js/01）：安定值前必成功；🎲 即時擲骰可 save/load 重抽
-        if (_oc === 'break') { destroyed = true; break; }   // 失敗即爆裝
-        if (_oc === 'none') continue;   // 武器 +9 起 1/6 無事：卷軸已消耗、強化值不變，續衝
-        let add = bless ? blessEnhanceGain(en) : 1;   // 🌟 祝福卷：+2 以下 +1~+3、+3~+5 +1~+2、+6 起 +1；一般卷 +1
+        let _oc = enhanceRollOutcome(d, en, bless);   // 🏰 祝福武/防卷 & 飾品卷軸：1/3 過裝、2/3 維持原樣不爆裝
+        if (_oc === 'break') { destroyed = true; break; }   // 一般白卷失敗爆裝
+        if (_oc === 'none') continue;   // 2/3 無事：卷軸已消耗、強化值不變，續衝
+        let add = bless ? blessEnhanceGain(en, true) : 1;   // 🌟 祝福武/防卷固定隨機 +1~+3；飾品與一般卷 +1
         en = Math.min(cap, en + add);   // 跳級不超過淬鍊上限
     }
     return { en, destroyed, used };
@@ -1673,7 +1673,7 @@ function buildQuickEnhanceHeader(type) {
     let someSel = eligible.some(i => st.sel[i.uid]);
     let target = st.target || 6;
     let opts = '';
-    for (let t = 1; t <= 12; t++) opts += `<option value="${t}" ${t === target ? 'selected' : ''}>+${t}</option>`;
+    for (let t = 1; t <= 15; t++) opts += `<option value="${t}" ${t === target ? 'selected' : ''}>+${t}</option>`;
     let _blessId = type === 'wpn' ? 'scroll_weapon_b' : 'scroll_armor_b';   // 🌟 祝福卷（飾品無祝福卷，仍以防具祝福卷數量顯示）
     let _blessCnt = (player.inv.find(i => i.id === _blessId) || {}).cnt || 0;
     hdr.innerHTML = `<div class="flex items-center gap-1 bg-slate-900/80 border border-slate-700 rounded p-1">

@@ -2076,8 +2076,12 @@ function dollFieldVal(field){ let e = player.eq && player.eq.doll; let dd = e ? 
 //  +0~+10 維持原本「每階 +1」線性；+11 起在「+10 的量」之上再加下表（表值＝超過 +10 的額外部分）。
 //  名稱一律顯示 +N（夾擠至上限：武器+15/防具+15/飾品+5；過往超過上限資料以上限顯示與套用，見 getItemFullName / capEn）。
 //  ⚠️ v3.0.75 用戶：武器上限 +20→+15，既有 >+15 武器一律以 +15 計（顯示 capEn／能力 capWpnEn／最終傷害倍率 enhanceWpnFinalMult 皆已夾至此上限；loadGame 另做一次性實體降級）。
-const ENHANCE_CAP = { wpn: 15, arm: 15, acc: 5 };
-function enhanceCap(d) { return (d && (d.maxEn || ENHANCE_CAP[d.type])) || 10; }             // 依物品類型取強化上限（maxEn 可逐物品覆蓋·寵物防具+5）
+const ENHANCE_CAP = { wpn: 15, arm: 15, acc: 9 };
+function enhanceCap(d) {
+    if (!d) return 10;
+    if (d.slot === 'petwpn' || d.slot === 'petarm') return 15;   // 🐾 寵物武器與寵物防具上限統一提高為 +15
+    return d.maxEn || ENHANCE_CAP[d.type] || 10;
+}
 function enhancementAtCap(en, cap) { return (Number(en) || 0) >= cap; }
 function isMaxEnhanced(item) { let d = DB.items[item.id]; return !!d && enhancementAtCap(item.en, enhanceCap(d)); }
 // 🏺 遺物判定（單一真相）：relic:true。維持 wpn/arm/acc 型別（供 equipCatKey 分類·遺物圖鑑）但用此旗標排除 強化/祝福/賦予/潘朵拉，並套海藍色。
@@ -2102,8 +2106,12 @@ function capWpnEn(en) { return Math.min(Math.max(0, Number(en) || 0), ENHANCE_CA
 //   武器：+9 前 1/3 成功、2/3 爆裝；+9 起 1/6 成功、1/6 無事發生、4/6 爆裝
 //   防具(安定值>0)：成功率 = 1/目前強化值（例 +7 過 +8 為 1/7），失敗爆裝
 //   防具(安定值0)／飾品：+0 成功率 1/2；+1 以上 = 1/(目前強化值×2)（例 +2 過 +3 為 1/4），失敗爆裝
-function enhanceOutcomeFromRoll(type, safe, en, r) {
+function enhanceOutcomeFromRoll(type, safe, en, r, isBless) {
     if (en < safe) return 'ok';
+    // 祝福武卷、祝福防卷、對飾品施法的卷軸：安定值以上 1/3 機率過裝、2/3 維持原樣（不爆裝）
+    if (isBless || type === 'acc') {
+        return r < 1 / 3 ? 'ok' : 'none';
+    }
     if (type === 'wpn') {
         if (en < 9) return r < 1 / 3 ? 'ok' : 'break';
         return r < 1 / 6 ? 'ok' : (r < 2 / 6 ? 'none' : 'break');
@@ -2111,21 +2119,23 @@ function enhanceOutcomeFromRoll(type, safe, en, r) {
     let rate = safe > 0 ? 1 / Math.max(1, en) : (en <= 0 ? 0.5 : 1 / (en * 2));
     return r < rate ? 'ok' : 'break';
 }
-function enhanceRollOutcome(d, en) {   // 擲一次衝裝骰 → 'ok'成功 | 'break'爆裝 | 'none'無事（僅武器 +9 起）
+function enhanceRollOutcome(d, en, isBless) {   // 擲一次衝裝骰 → 'ok'成功 | 'break'爆裝 | 'none'無事
     let safe = (d && d.safe) || 0;
     en = Number(en) || 0;
-    let r = en < safe ? 0 : Math.random();   // 🎲 安定值內不消耗亂數；其餘每次嘗試獨立，可 save/load 重抽
-    return enhanceOutcomeFromRoll(d && d.type, safe, en, r);
+    let r = en < safe ? 0 : Math.random();
+    return enhanceOutcomeFromRoll(d && d.type, safe, en, r, isBless);
 }
-// 🌟 祝福卷軸成功時的提升量：+2 以下(含負值) 各 1/3 機率 +1/+2/+3；+3~+5 各 1/2 機率 +1/+2；+6 以上無特殊功能（等同一般卷軸 +1）
-function blessEnhanceGainFromRoll(en, r) {
+// 祝福武卷、祝福防卷成功時：一律隨機 +1 ~ +3
+function blessEnhanceGainFromRoll(en, r, force1to3) {
+    if (force1to3) return 1 + Math.floor(r * 3);
     if (en <= 2) return 1 + Math.floor(r * 3);
     if (en <= 5) return 1 + Math.floor(r * 2);
     return 1;
 }
-function blessEnhanceGain(en) {
+function blessEnhanceGain(en, force1to3) {
     en = Number(en) || 0;
-    return blessEnhanceGainFromRoll(en, en <= 5 ? Math.random() : 0);
+    let needRnd = force1to3 || (en <= 5);
+    return blessEnhanceGainFromRoll(en, needRnd ? Math.random() : 0, force1to3);
 }
 // 🛡️ runtime 合理性檢查：把「遊戲規則上不可能」的玩家數值夾回合法範圍，抓「隨手用 DevTools Console / 改存檔」調參數的笨外掛。
 //    只夾「有硬性上限、超過即證明不可能」者：等級≤100（checkLvUp 硬上限）、裝備強化值≤各類上限、經驗/金幣為非負有限數。

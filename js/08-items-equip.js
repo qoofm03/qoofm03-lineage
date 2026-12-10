@@ -1180,14 +1180,15 @@ function doEnhance(targetUid, isEq = true) {
     //   安定值內 100% 成功（祝福卷軸跳級到安定值以上也不套用失敗/爆裝——成功在加值前判定）；
     //   武器超過安定值：+9 前 1/3 過、2/3 爆；+9 起 1/6 過、1/6 無事、4/6 爆
     //   防具(安定值>0)：1/目前強化值；防具(安定值0)/飾品：+0 1/2、+1 以上 1/(強化值×2)；失敗即爆裝
-    let _oc = enhanceRollOutcome(d, target.en);
+    let _isBlessScroll = !!(DB.items[scroll.id] && DB.items[scroll.id].isB);
+    let _oc = enhanceRollOutcome(d, target.en, _isBlessScroll);
     if (_oc === 'ok') success = true;
     else if (_oc === 'break') destroy = true;
-    else nochange = true;   // 武器 +9 起 1/6 無事：卷軸已消耗、強化值不變
+    else nochange = true;   // 2/3 無事：卷軸已消耗、強化值不變（不爆裝）
 
     let fn = getItemFullName(target);
     if (success) {
-        let add = (DB.items[scroll.id] && DB.items[scroll.id].isB) ? blessEnhanceGain(target.en) : 1;   // 🌟 祝福卷：+2 以下(含負值) +1~+3、+3~+5 +1~+2、+6 起等同一般卷 +1（純機率）
+        let add = _isBlessScroll ? blessEnhanceGain(target.en, true) : 1;   // 🌟 祝福武/防卷固定隨機 +1~+3；飾品卷軸固定 +1
         target.en = Math.min(_cap, target.en + add);   // 🔧 祝福卷軸跳級不超過上限
         let prefix = (target.en > (d.safe||0)) ? "持續" : "";
         let _enTxt = '+' + capEn(target.en, d);   // 🔧 顯示 +N（夾擠至強化上限）

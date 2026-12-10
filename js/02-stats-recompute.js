@@ -350,8 +350,8 @@ function recomputeStats() {
         let ed = DB.items[e.id];
         d.ac -= (ed.ac||0);   // 基礎 AC（防具/飾品皆套用）
         if (ed.type === 'arm' && !ed.armguard) d.ac -= enhanceArmAc(e.en);   // 🔧 防具強化AC（+11~+15分段；🛡️ 臂甲不吃此AC，強化改為加 HP）
-        else if (ed.type === 'acc') {   // 🔧 飾品強化（上限+5）：戒指 每+1 AC-1；項鍊 每+1 MR+3；腰帶 每+1 負重上限+20（於負重系統計算）
-            let _ae = Math.min(e.en || 0, 5);
+        else if (ed.type === 'acc') {   // 🔧 飾品強化（上限+9）：戒指 每+1 AC-1；項鍊 每+1 MR+3；腰帶 每+1 負重上限+20（於負重系統計算）
+            let _ae = Math.min(e.en || 0, 9);
             if (ed.slot === 'ring') d.ac -= _ae;
             else if (ed.slot === 'amulet') d.mr += _ae * 3;
             else if (ed.slot === 'ear') d.mr += _ae * 2;   // 🦻 耳環：每強化 +1 → MR +2（上限 +5）
@@ -758,7 +758,7 @@ d.mr += (baseMr + bonusMr);
             let _ed = DB.items[_it.id]; if (!_ed) continue;
             _cur += (ITEM_WEIGHTS[_ed.n] || 0);
             if (_ed.weightCap) _cap += _ed.weightCap;
-            if (_ed.slot === 'belt') _cap += Math.min(_it.en || 0, 5) * 20;   // 🔧 腰帶強化：每+1 負重上限+20
+            if (_ed.slot === 'belt') _cap += Math.min(_it.en || 0, 9) * 20;   // 🔧 腰帶強化：每+1 負重上限+20
         }
         if (p.buffs && p.buffs.sk_load_up > 0) _cap += 50;   // 負重強化增益：負重上限 +50
         if (d._cardWeightBonus) _cap += d._cardWeightBonus;   // 🎴 卡片收集：風木/奇岩完成 → 負重上限加成
