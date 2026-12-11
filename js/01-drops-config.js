@@ -1496,9 +1496,17 @@ function petGearBonus(p) {
     _scanPA(player); (player.allies || []).forEach(function (a) { if (a && !a._downed) _scanPA(a); });
     let inst = p && p.eq && p.eq.wpn;
     let d = inst ? DB.items[inst.id] : null;
-    if(!inst || !d) return { dmg:_allDmg, hit:_collHit + _allHit };
-    let en = capEn(inst.en || 0, d);   // 上限 +5
-    return { dmg: (d.petDmg || 0) + en + _allDmg, hit: (d.petHit || 0) + en + _collHit + _allHit };
+    if(!inst || !d) return { dmg:_allDmg, hit:_collHit + _allHit, mdmg:0 };
+    let en = capEn(inst.en || 0, d);   // 上限 +15
+    let eb = petWpnEnBonus(en);
+    return { dmg: (d.petDmg || 0) + eb + _allDmg, hit: (d.petHit || 0) + eb + _collHit + _allHit, mdmg: eb };
+}
+function petWpnEnBonus(en) {
+    en = Math.min(15, Math.max(0, Number(en) || 0));
+    let t1 = Math.min(en, 5);                   // +1~+5：每階 +1
+    let t2 = Math.min(Math.max(0, en - 5), 5);  // +6~+10：每階 +2
+    let t3 = Math.max(0, en - 10);              // +11~+15：每階 +3
+    return t1 * 1 + t2 * 2 + t3 * 3;            // +15 總計 +30
 }
 // 🐾 召喚物裝備加成（喚獸師的訓練鞭 summonDmg/summonHit）：掃 owner(玩家或傭兵) 全部裝備欄加總，餵給 summonAttack 的命中/傷害。
 function summonGearBonus(owner) {

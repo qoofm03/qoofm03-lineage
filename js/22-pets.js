@@ -127,12 +127,14 @@ function petDerive(p) {
     let speedHit = _petClamp(Math.round((60 - def.apm) / 12), -3, 3);
     let elite = t === 2 ? { hit:2, ac:-4, dr:2, mr:10 } : { hit:0, ac:0, dr:0, mr:0 };
     let mr = g.mr0 + Math.floor(lv * g.mrG) + t * g.mrTier + elite.mr;
-    // 🛡️ v3.2.37 寵物個別防具（p.eq.arm）：petAc(+強化每+1再-1)→AC、petMr→MR、petInt→技能傷害+1/點、petWis→MP上限+5·MP恢復+1/點
+    // 🛡️ 寵物防具加成：六件皆每+1 AC-1、傷害減免+2；米索莉盔甲每+1 額外MR+10、智力+1、精神+1
     let _ga = (p.eq && p.eq.arm) ? DB.items[p.eq.arm.id] : null;
     let _gaEn = _ga ? capEn(p.eq.arm.en || 0, _ga) : 0;
-    let _gAc = _ga ? (_ga.petAc || 0) + _gaEn : 0;
-    let _gInt = _ga ? (_ga.petInt || 0) : 0;
-    let _gWis = _ga ? (_ga.petWis || 0) : 0;
+    let _gaAc  = _ga ? ((_ga.petAc  || 0) + _gaEn) : 0;
+    let _gaDr  = _ga ? (_gaEn * 2) : 0;
+    let _gaMr  = _ga ? ((_ga.petMr  || 0) + (_ga.petMr  ? _gaEn * 10 : 0)) : 0;
+    let _gaInt = _ga ? ((_ga.petInt || 0) + (_ga.petInt ? _gaEn : 0)) : 0;
+    let _gaWis = _ga ? ((_ga.petWis || 0) + (_ga.petWis ? _gaEn : 0)) : 0;
     return {
         kind: def.kind, tier: t,
         dice: dice,
@@ -142,13 +144,13 @@ function petDerive(p) {
         drPierce: Math.max(0, Math.min(0.95, def.drPierce || 0)),
         damageMult: ((def.goldenAtk || def.goldenMagic) ? 1 : (PET_TIER_DMG_MULT[t] || 1)) * petMasteryDmgMult(),   // 🦎 四蜥蜴以黃金龍為基準，普攻／魔法各自套用角色倍率；👑 夥伴精通 ×1.5
         hit: Math.floor((g.hit0 + Math.floor(lv * g.hitG) + speedHit + t * 3 + elite.hit + PET_HIT_TUNE) * petMasteryHitMult()),   // 👑 夥伴精通 ×1.5
-        skillFlat: power.skillFlat + _gInt + (typeof petAuraSum === 'function' ? petAuraSum('petMdmgAll') : 0),   // 🏺 v3.7.20 蜥蜴領主的王冠 +3／珍藏的巨大胡蘿蔔 +1：寵物魔法（技能）傷害光環
-        ac: 10 - Math.floor(lv / g.acDiv) - t * g.acTier + hpAc + elite.ac + (def.acMod || 0) - _gAc,
-        dr: Math.floor(lv / g.drDiv) + t * g.drTier + hpDr + elite.dr,
+        skillFlat: power.skillFlat + _gaInt + (typeof petAuraSum === 'function' ? petAuraSum('petMdmgAll') : 0),   // 🏺 v3.7.20 蜥蜴領主的王冠 +3／珍藏的巨大胡蘿蔔 +1：寵物魔法（技能）傷害光環
+        ac: 10 - Math.floor(lv / g.acDiv) - t * g.acTier + hpAc + elite.ac + (def.acMod || 0) - _gaAc,
+        dr: Math.floor(lv / g.drDiv) + t * g.drTier + hpDr + elite.dr + _gaDr,
         er: Math.min(g.erCap, Math.floor(lv / g.erDiv)),                // ER
-        mr: Math.min(t === 2 ? 110 : g.mrCap, mr + (def.mrBonus || 0)) + (_ga ? (_ga.petMr || 0) : 0),
-        mmpBonus: _gWis * 5,                                            // 精神：MP 上限 +5/點（regen/施放/顯示用有效上限）
-        mpRegBonus: _gWis + (typeof petAuraSum === 'function' ? petAuraSum('petMpRAll') : 0),   // 精神：MP 恢復 +1/點；🏺 v3.7.20 蜥蜴領主的王冠：全寵物 MP 自然恢復 +5
+        mr: Math.min(t === 2 ? 110 : g.mrCap, mr + (def.mrBonus || 0)) + _gaMr,
+        mmpBonus: _gaWis * 5,                                            // 精神：MP 上限 +5/點（regen/施放/顯示用有效上限）
+        mpRegBonus: _gaWis + (typeof petAuraSum === 'function' ? petAuraSum('petMpRAll') : 0),   // 精神：MP 恢復 +1/點；🏺 v3.7.20 蜥蜴領主的王冠：全寵物 MP 自然恢復 +5
         atkItv: Math.max(3, Math.round((600 / def.apm) * ((p._hasteTicks || 0) > 0 ? 0.75 : 1))),                 // 攻擊間隔（ticks·600=每分鐘tick數·綠水加速×0.75）
         castItv: def.capm > 0 ? Math.max(5, Math.round((600 / def.capm) * ((p._hasteTicks || 0) > 0 ? 0.75 : 1))) : 0,
         stunTicks: Math.round((def.stun || 0.58) * 10)
@@ -1056,7 +1058,7 @@ function petCastSkill(p, d, target) {
             let _iaMd = (typeof teamIlluAura === 'function' && teamIlluAura(p, true)) ? (teamIlluAura(p, true).md || 0) : 0;   // 🩹 v3.2.67 幻覺攻擊光環（巫妖+2魔傷）全隊生效→注入寵物法術
             targets.forEach(m => {
                 let effMr = (m.st && m.st.mrhalf > 0) ? Math.floor((m.mr || 0) / 2) : (m.mr || 0);
-                let core = roll(sk.d[0], sk.d[1]) + d.skillFlat + _iaMd;   // 👑 v3.4.28 移除舊「夥伴精通 +魅力全額法傷」（改為 damageMult ×1.5）
+                let core = roll(sk.d[0], sk.d[1]) + d.skillFlat + _iaMd + _pgMd;
                 let dmg = Math.floor(core * mrMult(effMr));
                 if (sk.ele && sk.ele !== 'none' && m.e && m.e !== 'none' && typeof elementCounterMult === 'function') dmg = Math.floor(dmg * elementCounterMult(sk.ele, m.e));
                 dmg = Math.max(1, dmg - (m.dr || 0));

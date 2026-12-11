@@ -1049,23 +1049,40 @@ function buildItemDescHTML(item) {
         if(d.rangedHit) desc += ` / 遠距離命中: ${formatBonus(d.rangedHit)}`;
         if(d.meleeDmg)  desc += ` / 近距離傷害: ${formatBonus(d.meleeDmg)}`;
         if(d.rangedDmg) desc += ` / 遠距離傷害: ${formatBonus(d.rangedDmg)}`;
-        // 🦴 寵物武器（之牙）：依強化等級(+N，上限+5)動態顯示該寵物加成（每強化+1 → 傷害+1、命中+1）
+        // 🦴 寵物武器（之牙）：+1~+5 每階+1、+6~+10 每階+2、+11~+15 每階+3（額外傷害/命中/魔法傷害）
         if(d.petDmg || d.petHit) {
             let en = capEn(item.en, d);
-            let _pd = (d.petDmg || 0) + en, _ph = (d.petHit || 0) + en, _parts = [];
+            let eb = (typeof petWpnEnBonus === 'function') ? petWpnEnBonus(en) : en;
+            let _pd = (d.petDmg || 0) + eb, _ph = (d.petHit || 0) + eb, _parts = [];
             if(_pd > 0) _parts.push('額外傷害 +' + _pd);
             if(_ph > 0) _parts.push('額外命中 +' + _ph);
-            if(_parts.length) desc += `<br><span class="text-amber-300">裝備的寵物${_parts.join('、')}（每強化 +1，上限 +15）。</span>`;
+            if(eb > 0) _parts.push('魔法傷害 +' + eb);
+            if(_parts.length) desc += `<br><span class="text-amber-300">裝備的寵物${_parts.join('、')}（+1~5每階+1、+6~10每階+2、+11~15每階+3，上限 +15）。</span>`;
+            if(en > 0) desc += `<br><span class="text-amber-300 font-bold">✦ 強化 +${en} 加成：額外傷害 +${eb}、額外命中 +${eb}、魔法傷害 +${eb}</span>`;
         }
-        // 🛡️ v3.2.37 寵物防具：依強化等級(+N，上限+5)動態顯示該寵物加成（每強化+1 → 防禦再-1）
+        // 🛡️ 寵物防具：六件皆每+1 AC-1、傷害減免+2；米索莉盔甲每+1 額外MR+10、智力+1、精神+1（MP上限+5·MP恢復+1）
         if(d.petAc || d.petMr || d.petInt || d.petWis) {
             let en = capEn(item.en, d);
             let _parts = [];
             if(d.petAc) _parts.push('防禦 -' + ((d.petAc || 0) + en));
-            if(d.petMr) _parts.push('魔法防禦 +' + d.petMr);
-            if(d.petInt) _parts.push('智力 +' + d.petInt + '（技能傷害 +' + d.petInt + '）');
-            if(d.petWis) _parts.push('精神 +' + d.petWis + '（MP上限 +' + (d.petWis * 5) + '·MP恢復 +' + d.petWis + '）');
-            if(_parts.length) desc += `<br><span class="text-amber-300">裝備的寵物${_parts.join('、')}（每強化 防禦再 -1，上限 +15）。</span>`;
+            if(en > 0) _parts.push('傷害減免 +' + (en * 2));
+            let _totMr = (d.petMr || 0) + (d.petMr ? en * 10 : 0);
+            let _totInt = (d.petInt || 0) + (d.petInt ? en : 0);
+            let _totWis = (d.petWis || 0) + (d.petWis ? en : 0);
+            if(_totMr > 0) _parts.push('魔法防禦 +' + _totMr);
+            if(_totInt > 0) _parts.push('智力 +' + _totInt + '（技能傷害 +' + _totInt + '）');
+            if(_totWis > 0) _parts.push('精神 +' + _totWis + '（MP上限 +' + (_totWis * 5) + '·MP恢復 +' + _totWis + '）');
+            let _perStepDesc = d.petMr
+                ? '每強化 防禦再 -1、傷害減免 +2、魔法防禦 +10、智力 +1、精神 +1，上限 +15'
+                : '每強化 防禦再 -1、傷害減免 +2，上限 +15';
+            if(_parts.length) desc += `<br><span class="text-amber-300">裝備的寵物${_parts.join('、')}（${_perStepDesc}）。</span>`;
+            if(en > 0) {
+                let _enL = [`額外防禦 -${en}`, `傷害減免 +${en * 2}`];
+                if(d.petMr) _enL.push(`魔法防禦 +${en * 10}`);
+                if(d.petInt) _enL.push(`智力 +${en}`);
+                if(d.petWis) _enL.push(`精神 +${en}`, `MP上限 +${en * 5}`, `MP恢復 +${en}`);
+                desc += `<br><span class="text-amber-300 font-bold">✦ 強化 +${en} 加成：${_enL.join('、')}</span>`;
+            }
         }
         // 🛡️ 臂甲：依強化值動態顯示門檻特效現值＋每強化HP（🏺 遺物臂甲 noEnhance：跳過強化相關文字，特效寫在 d:）
         if(d.armguard && !d.noEnhance) {
