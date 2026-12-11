@@ -1283,6 +1283,32 @@ function buildItemDescHTML(item) {
         if (_logos) desc += `<br><span class="text-slate-400">適用職業：</span>${_logos}`;
     }
 
+    // ✨ 強化實際加成明細（武器/防具/飾品 +1 以上時自動顯示）
+    if ((d.type === 'wpn' || d.type === 'arm' || d.type === 'acc') && !d.isArrow && d.slot !== 'petwpn' && d.slot !== 'petarm') {
+        let _enNow = capEn(item.en, d);
+        if (_enNow > 0) {
+            let _enParts = [];
+            if (d.type === 'wpn' && typeof enhanceWpnBonus === 'function') {
+                let _wb = enhanceWpnBonus(_enNow, d);
+                if (_wb.dmg) _enParts.push(`額外傷害 +${_wb.dmg}`);
+                if (_wb.hit) _enParts.push(`額外命中 +${_wb.hit}`);
+                if (_wb.mdmg) _enParts.push(`魔法傷害 +${_wb.mdmg}`);
+                if (_wb.mult > 1) _enParts.push(`總傷害 ×${_wb.mult.toFixed(1)}倍`);
+            } else if (d.type === 'arm' && typeof enhanceArmAc === 'function') {
+                let _ac = enhanceArmAc(_enNow);
+                if (_ac) _enParts.push(`防禦(AC) -${_ac}`);
+            } else if (d.type === 'acc') {
+                if (d.slot === 'ring') _enParts.push(`防禦(AC) -${_enNow}`);
+                else if (d.slot === 'amulet') _enParts.push(`魔防(MR) +${_enNow * 3}`);
+                else if (d.slot === 'ear') _enParts.push(`魔防(MR) +${_enNow * 2}`);
+                else if (d.slot === 'belt') _enParts.push(`負重上限 +${_enNow * 20}`);
+            }
+            if (_enParts.length) {
+                desc += `<br><span class="text-amber-300 font-bold">✦ 強化 +${_enNow} 加成：${_enParts.join('、')}</span>`;
+            }
+        }
+    }
+
     // ⚖️ 負重：計入負重的裝備（武器/防具/飾品）顯示重量
     if ((d.type === 'wpn' || d.type === 'arm' || d.type === 'acc') && ITEM_WEIGHTS[d.n] !== undefined) {
         desc += `<br><span class="text-amber-300">重量: ${ITEM_WEIGHTS[d.n]}</span>`;

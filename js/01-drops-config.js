@@ -2154,48 +2154,43 @@ function sanitizeState() {
 // 武器強化 → { dmg:額外傷害, hit:額外命中 }
 //  額外傷害：+0~+20 每階+1（實務受 ENHANCE_CAP.wpn=15 夾擠，最高 +15）；
 //  額外命中：+0~+10 每階+1，+10 之後依 WPN_EN_HIT_OVER10 累加。
-const WPN_EN_HIT_OVER10 = { 11:1, 12:2, 13:4, 14:6, 15:8 };   // +11~+15 額外命中（超過 +10 的「累加」量；每階增量 1,1,2,2,2 逐級累加 → 總命中 +11/+12/+14/+16/+18）
-function _enhanceWpnBonusRaw(en, hitOver) {
-    return { dmg: Math.min(en, 20), hit: Math.min(en, 10) + hitOver };
-}
-function enhanceWpnBonusJson(en, hitOver) {
-    return JSON.stringify(_enhanceWpnBonusRaw(en, hitOver));
-}
-function enhanceWpnBonus(en) {
-    en = Math.max(0, Number(en) || 0);
-    let hitOver = (en > 10) ? (WPN_EN_HIT_OVER10[Math.min(en, 20)] || 0) : 0;               // +11~+20：額外命中累積
-    try {
-        let parsed = JSON.parse(enhanceWpnBonusJson(en, hitOver));
-        if (parsed && Number.isFinite(parsed.dmg) && Number.isFinite(parsed.hit)) return parsed;
-    } catch (e) {}
-    return _enhanceWpnBonusRaw(en, hitOver);                                                // 🔧 額外傷害每階+1；額外命中+1~+10後依表續加
-}
-// 武器強化 → 最終傷害倍率（一般物理攻擊）；+1~+20「取該階段數值」（非累加），+0 為 1.0
-// 基準曲線（最高檔）：+1 ×1.02（平緩）→ +10 ×1.37 → +20 ×2.50（爆發）；總數值 100→250 對應的倍率（總數值/100）。
-const WPN_EN_FINALMULT = {
-    1:1.02, 2:1.04, 3:1.06, 4:1.09, 5:1.12, 6:1.15, 7:1.19, 8:1.24, 9:1.30, 10:1.37,
-    11:1.45, 12:1.53, 13:1.62, 14:1.72, 15:1.83, 16:1.95, 17:2.08, 18:2.21, 19:2.35, 20:2.50
+// ===== 🔥 武器「超過安定值（over = en - safe）」額外加成表（過3起算）=====
+const WPN_OVER_SAFE_BONUS = {
+    3: { hit: 2,  dmg: 2,  mdmg: 2,  mult: 1.0 },
+    4: { hit: 5,  dmg: 5,  mdmg: 5,  mult: 1.1 },
+    5: { hit: 10, dmg: 10, mdmg: 10, mult: 1.2 },
+    6: { hit: 15, dmg: 15, mdmg: 15, mult: 1.3 },
+    7: { hit: 20, dmg: 20, mdmg: 20, mult: 1.4 },
+    8: { hit: 25, dmg: 25, mdmg: 25, mult: 1.5 },
+    9: { hit: 30, dmg: 30, mdmg: 30, mult: 1.6 }
 };
-// 🔧 v2.6.65：+20 上限依「潘朵拉權重」分五級（曲線形狀相同·bonus 部分等比縮放）
-//    分級用「未加倍」權重：js/14 initGachaWeights 對權重≥50 一律×2（提高低稀有度出現率）→ runtime≥100 者先還原÷2 再分級
-//    權重1→×2.5；2~20→×2.25；21~50→×2.0；51~75→×1.75；76~100→×1.5；權重0(非潘朵拉)：legend 傳說→×2.5、其餘(店賣/量產)→×1.5
-function wpnEnCurveMax(def) {
-    if (!def) return 2.5;                        // 查無定義（防呆）→ 沿用最高檔（舊行為）
-    if (def.legend) return 2.5;                  // 🔧 v2.6.66：傳說(legend)武器一律最高檔（不看權重·修 蕾雅魔杖 w10 落 ×2.25）
-    let w = def.gachaWeight;
-    if (w == null) return 2.5;
-    // 🔧 v3.0.81：initGachaWeights 的 ×2 加倍已移除→runtime 權重＝原始權重，直接分級（原「÷2 還原」邏輯刪除·各武器分級結果不變）
-    if (w <= 0) return 1.5;                      // 權重0（非潘朵拉）：店賣/量產基本武器→最低檔（legend 已於上方攔截）
-    if (w <= 1) return 2.5;
-    if (w <= 20) return 2.25;
-    if (w <= 50) return 2.0;
-    if (w <= 75) return 1.75;
-    return 1.5;
+function getWpnOverSafeBonus(en, def) {
+    en = Math.min(Math.max(0, Number(en) || 0), ENHANCE_CAP.wpn);
+    let safe = (def && def.safe) || 0;
+    let over = en - safe;
+    if (over < 3) return { over: over, hit: 0, dmg: 0, mdmg: 0, mult: 1.0 };
+    let b = WPN_OVER_SAFE_BONUS[Math.min(over, 9)] || WPN_OVER_SAFE_BONUS[9];
+    return { over: over, hit: b.hit, dmg: b.dmg, mdmg: b.mdmg, mult: b.mult };
+}
+function enhanceWpnBonus(en, def) {
+    en = Math.min(Math.max(0, Number(en) || 0), ENHANCE_CAP.wpn);
+    let ob = getWpnOverSafeBonus(en, def);
+    return {
+        dmg: en + ob.dmg,
+        hit: en + ob.hit,
+        mdmg: ob.mdmg,
+        over: ob.over,
+        overDmg: ob.dmg,
+        overHit: ob.hit,
+        mult: ob.mult
+    };
 }
 function enhanceWpnFinalMult(en, def) {
-    return 1;   // 🔧 v3.1.25 用戶要求移除「武器強化最終傷害倍率」機制：一律回傳 1（所有戰鬥呼叫點 ×1＝無效化）。強化仍保留固定命中/傷害加成（實作＝js/02 calcStats 內 enhanceWpnBonus() 的 _enW，每+1→近/遠 傷害各+1、命中 +1~+10 後依 WPN_EN_HIT_OVER10 續加·⚠️改用符號名指路，行號會漂移）。⚠️ 上方 WPN_EN_FINALMULT 曲線與 wpnEnCurveMax 保留供日後還原（把本函式改回原計算即可）。
+    return getWpnOverSafeBonus(en, def).mult;
 }
-function wpnEnFinalMult(wpnInst) { return enhanceWpnFinalMult(wpnInst && wpnInst.en, wpnInst && DB.items[wpnInst.id]); }      // 由武器實例取倍率（未裝備→1）
+function wpnEnFinalMult(wpnInst) {
+    return enhanceWpnFinalMult(wpnInst && wpnInst.en, wpnInst && DB.items[wpnInst.id]);
+}
 
 // ===== ⚔️ 攻擊速度改由「職業性別 × 武器種類」決定（2026-07 用戶要求·武器 def 的 spd 欄位停用） =====
 // 表值單位＝「動作/分鐘」（interval 秒 = 60/APM）。基準＝用戶表A（單手劍72/單手鈍器65/弓60/單手矛68/魔杖72/匕首75/雙手劍65/雙刀72/鋼爪72/鎖鏈劍68/雙斧72/奇古獸72）；
