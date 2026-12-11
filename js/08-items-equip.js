@@ -242,24 +242,24 @@ const ATTR_ELE_PREFIX = { fire: 'fr', water: 'wa', wind: 'wi', earth: 'ea' };   
 // 第5階屬性武器可由同屬性卷軸附加／重抽魔法；同技能升星使觸發率×星數，最高3星，不同技能回到1星。
 const ATTR_MAGIC_SKILLS = {
     fire: [
-        { skId: 'sk_meteor', rate: 1 }, { skId: 'sk_fire_storm', rate: 2 },
-        { skId: 'sk_blaze', rate: 5 }, { skId: 'sk_fireball', rate: 5 },
-        { skId: 'sk_firearrow', rate: 10 },
+        { skId: 'sk_meteor', rate: 3 }, { skId: 'sk_fire_storm', rate: 4 },
+        { skId: 'sk_blaze', rate: 10 }, { skId: 'sk_fireball', rate: 10 },
+        { skId: 'sk_firearrow', rate: 20 },
     ],
     water: [
-        { skId: 'sk_blizzard', rate: 2 }, { skId: 'sk_ice_lance', rate: 5 },
-        { skId: 'sk_chill', rate: 6 }, { skId: 'sk_icearrow', rate: 10 },
-        { skId: 'sk_poison_curse', rate: 10 },
+        { skId: 'sk_blizzard', rate: 4 }, { skId: 'sk_ice_lance', rate: 10 },
+        { skId: 'sk_chill', rate: 12 }, { skId: 'sk_icearrow', rate: 20 },
+        { skId: 'sk_poison_curse', rate: 20 },
     ],
     wind: [
-        { skId: 'sk_thunder_storm', rate: 2 }, { skId: 'sk_tornado', rate: 3 },
-        { skId: 'sk_thunder', rate: 6 }, { skId: 'sk_windblade', rate: 10 },
-        { skId: 'sk_holy_dash', rate: 10 },
+        { skId: 'sk_thunder_storm', rate: 4 }, { skId: 'sk_tornado', rate: 6 },
+        { skId: 'sk_thunder', rate: 12 }, { skId: 'sk_windblade', rate: 20 },
+        { skId: 'sk_holy_dash', rate: 20 },
     ],
     earth: [
-        { skId: 'sk_quake', rate: 2 }, { skId: 'sk_earthquake', rate: 5 },
-        { skId: 'sk_rock_prison', rate: 6 }, { skId: 'sk_hell_fang', rate: 10 },
-        { skId: 'sk_slow', rate: 10 },
+        { skId: 'sk_quake', rate: 4 }, { skId: 'sk_earthquake', rate: 10 },
+        { skId: 'sk_rock_prison', rate: 12 }, { skId: 'sk_hell_fang', rate: 20 },
+        { skId: 'sk_slow', rate: 20 },
     ],
 };
 const ATTR_MAGIC_BY_SKILL = (() => {
