@@ -357,6 +357,11 @@ function recomputeStats() {
             else if (ed.slot === 'amulet') d.mr += _ae * 3;
             else if (ed.slot === 'ear') d.mr += _ae * 2;   // 🦻 耳環：每強化 +1 → MR +2（上限 +5）
         }
+        if ((ed.type === 'arm' || ed.type === 'acc') && ed.slot !== 'petwpn' && ed.slot !== 'petarm' && typeof getArmAccOverSafeBonus === 'function') {
+            let _ab = getArmAccOverSafeBonus(e.en || 0, ed);
+            if (_ab.dr) d.dr += _ab.dr;
+            if (_ab.hp) p.mhp += _ab.hp;
+        }
         // 計算防具的基礎 MR 與強化的額外 MR 加成
 let baseMr = ed.mr || 0;
 let bonusMr = (ed.mrPerEn || 0) * capEn(e.en, ed);   // 🔧 超過上限以上限計算（防具+15/飾品+5）

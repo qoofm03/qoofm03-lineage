@@ -2162,22 +2162,28 @@ function sanitizeState() {
 // 武器強化 → { dmg:額外傷害, hit:額外命中 }
 //  額外傷害：+0~+20 每階+1（實務受 ENHANCE_CAP.wpn=15 夾擠，最高 +15）；
 //  額外命中：+0~+10 每階+1，+10 之後依 WPN_EN_HIT_OVER10 累加。
-// ===== 🔥 武器「超過安定值（over = en - safe）」額外加成表（過3起算）=====
+// ===== 🔥 武器「超過安定值（over = en - safe）」額外加成表（過3～過15）=====
 const WPN_OVER_SAFE_BONUS = {
-    3: { hit: 2,  dmg: 2,  mdmg: 2,  mult: 1.0 },
-    4: { hit: 5,  dmg: 5,  mdmg: 5,  mult: 1.1 },
-    5: { hit: 10, dmg: 10, mdmg: 10, mult: 1.2 },
-    6: { hit: 15, dmg: 15, mdmg: 15, mult: 1.3 },
-    7: { hit: 20, dmg: 20, mdmg: 20, mult: 1.4 },
-    8: { hit: 25, dmg: 25, mdmg: 25, mult: 1.5 },
-    9: { hit: 30, dmg: 30, mdmg: 30, mult: 1.6 }
+    3:  { hit: 2,  dmg: 2,  mdmg: 2,  mult: 1.0 },
+    4:  { hit: 5,  dmg: 5,  mdmg: 5,  mult: 1.1 },
+    5:  { hit: 10, dmg: 10, mdmg: 10, mult: 1.2 },
+    6:  { hit: 15, dmg: 15, mdmg: 15, mult: 1.3 },
+    7:  { hit: 20, dmg: 20, mdmg: 20, mult: 1.4 },
+    8:  { hit: 25, dmg: 25, mdmg: 25, mult: 1.5 },
+    9:  { hit: 30, dmg: 30, mdmg: 30, mult: 1.6 },
+    10: { hit: 35, dmg: 35, mdmg: 35, mult: 1.7 },
+    11: { hit: 40, dmg: 40, mdmg: 40, mult: 1.8 },
+    12: { hit: 45, dmg: 45, mdmg: 45, mult: 1.9 },
+    13: { hit: 50, dmg: 50, mdmg: 50, mult: 2.0 },
+    14: { hit: 55, dmg: 55, mdmg: 55, mult: 2.1 },
+    15: { hit: 60, dmg: 60, mdmg: 60, mult: 2.2 }
 };
 function getWpnOverSafeBonus(en, def) {
     en = Math.min(Math.max(0, Number(en) || 0), ENHANCE_CAP.wpn);
     let safe = (def && def.safe) || 0;
     let over = en - safe;
     if (over < 3) return { over: over, hit: 0, dmg: 0, mdmg: 0, mult: 1.0 };
-    let b = WPN_OVER_SAFE_BONUS[Math.min(over, 9)] || WPN_OVER_SAFE_BONUS[9];
+    let b = WPN_OVER_SAFE_BONUS[Math.min(over, 15)] || WPN_OVER_SAFE_BONUS[15];
     return { over: over, hit: b.hit, dmg: b.dmg, mdmg: b.mdmg, mult: b.mult };
 }
 function enhanceWpnBonus(en, def) {
@@ -2198,6 +2204,33 @@ function enhanceWpnFinalMult(en, def) {
 }
 function wpnEnFinalMult(wpnInst) {
     return enhanceWpnFinalMult(wpnInst && wpnInst.en, wpnInst && DB.items[wpnInst.id]);
+}
+
+// ===== 🛡️ 防具／飾品「超過安定值（over = en - safe）」額外加成表（過3～過15）=====
+const ARM_ACC_OVER_SAFE_BONUS = {
+    3:  { dr: 2,  hp: 20 },
+    4:  { dr: 4,  hp: 40 },
+    5:  { dr: 6,  hp: 60 },
+    6:  { dr: 8,  hp: 80 },
+    7:  { dr: 10, hp: 100 },
+    8:  { dr: 12, hp: 120 },
+    9:  { dr: 15, hp: 150 },
+    10: { dr: 18, hp: 180 },
+    11: { dr: 21, hp: 210 },
+    12: { dr: 25, hp: 250 },
+    13: { dr: 30, hp: 300 },
+    14: { dr: 35, hp: 350 },
+    15: { dr: 40, hp: 400 }
+};
+function getArmAccOverSafeBonus(en, def) {
+    if (!def) return { over: 0, dr: 0, hp: 0 };
+    let cap = enhanceCap(def);
+    en = Math.min(Math.max(0, Number(en) || 0), cap);
+    let safe = def.safe || 0;
+    let over = en - safe;
+    if (over < 3) return { over: over, dr: 0, hp: 0 };
+    let b = ARM_ACC_OVER_SAFE_BONUS[Math.min(over, 15)] || ARM_ACC_OVER_SAFE_BONUS[15];
+    return { over: over, dr: b.dr, hp: b.hp };
 }
 
 // ===== ⚔️ 攻擊速度改由「職業性別 × 武器種類」決定（2026-07 用戶要求·武器 def 的 spd 欄位停用） =====

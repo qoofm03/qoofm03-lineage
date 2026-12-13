@@ -1314,11 +1314,21 @@ function buildItemDescHTML(item) {
             } else if (d.type === 'arm' && typeof enhanceArmAc === 'function') {
                 let _ac = enhanceArmAc(_enNow);
                 if (_ac) _enParts.push(`防禦(AC) -${_ac}`);
+                if (typeof getArmAccOverSafeBonus === 'function') {
+                    let _ab = getArmAccOverSafeBonus(_enNow, d);
+                    if (_ab.dr) _enParts.push(`傷害減免 +${_ab.dr}`);
+                    if (_ab.hp) _enParts.push(`HP +${_ab.hp}`);
+                }
             } else if (d.type === 'acc') {
                 if (d.slot === 'ring') _enParts.push(`防禦(AC) -${_enNow}`);
                 else if (d.slot === 'amulet') _enParts.push(`魔防(MR) +${_enNow * 3}`);
                 else if (d.slot === 'ear') _enParts.push(`魔防(MR) +${_enNow * 2}`);
                 else if (d.slot === 'belt') _enParts.push(`負重上限 +${_enNow * 20}`);
+                if (typeof getArmAccOverSafeBonus === 'function') {
+                    let _ab = getArmAccOverSafeBonus(_enNow, d);
+                    if (_ab.dr) _enParts.push(`傷害減免 +${_ab.dr}`);
+                    if (_ab.hp) _enParts.push(`HP +${_ab.hp}`);
+                }
             }
             if (_enParts.length) {
                 desc += `<br><span class="text-amber-300 font-bold">✦ 強化 +${_enNow} 加成：${_enParts.join('、')}</span>`;
