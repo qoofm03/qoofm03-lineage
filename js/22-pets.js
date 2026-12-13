@@ -1420,7 +1420,7 @@ function _petSpriteEl(layer, p) {
     if (!el) {
         el = document.createElement('div');
         el.setAttribute('data-pet', p.uid);
-        el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);will-change:left,top;transition:left .14s linear,top .14s linear;';   // 🐾 v3.2.31 位置補間：位置每 125ms 更新一格，交給 CSS 在格間平滑內插（移動不再一頓一頓）
+        el.style.cssText = 'position:absolute;transform:translate(-50%,-100%);transition:left .14s linear,top .14s linear;';   // 🐾 v3.2.31 位置補間：位置每 125ms 更新一格，交給 CSS 在格間平滑內插（移動不再一頓一頓）
         let sh = document.createElement('img'); sh.className = 'pet-shadow'; sh.style.cssText = 'position:absolute;left:0;top:0;image-rendering:pixelated;';
         let im = document.createElement('img'); im.className = 'pet-body'; im.style.cssText = 'position:relative;image-rendering:pixelated;';
         el.appendChild(sh); el.appendChild(im);
@@ -1532,7 +1532,7 @@ function _petAnimApply() {
         }
     } catch (e) {}
 }
-setInterval(_petAnimApply, 1000 / PET_ANIM_FPS);
+
 
 // ---------- 十一、舊項圈系統存檔遷移（loadGame 掛點：js/13 呼叫 petMigrateLegacy）----------
 const _PET_LEGACY_COLLARS = { 'new_item_184': '杜賓狗', 'new_item_185': '狼', 'new_item_collar_husky': '哈士奇', 'new_item_238': '牧羊犬', 'new_collar_rabbit': '暴走兔', 'new_collar_fox': '狐狸', 'new_collar_beagle': '小獵犬', 'new_collar_stbernard': '聖伯納犬' };

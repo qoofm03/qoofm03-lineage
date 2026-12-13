@@ -1522,8 +1522,8 @@ function _trimMobAnimCaches(now) {
             delete cache[key]; remaining--;
         }
     };
-    trim(_mobAnimCache, 48, k => k);
-    if (typeof _mob8Cache !== 'undefined') trim(_mob8Cache, 96, k => k.slice(0, k.lastIndexOf('#')));
+trim(_mobAnimCache, 160, k => k);
+if (typeof _mob8Cache !== 'undefined') trim(_mob8Cache, 320, k => k.slice(0, k.lastIndexOf('#')));
 }
 // 🎬 有序列幀動畫的怪物名單（單一真相·同步判斷用）：戰鬥/圖鑑靜態顯示點與探測皆據此，避免對 1000+ 無動畫怪發 404。
 //    ⚠️ 新增動畫怪：把幀丟進 assets/anim/<怪名>/（跑 spr2png.js）後，把 <怪名> 加進此 Set（一行）。播放幀數由 _mobAnimProbe 自動偵測。
@@ -2553,7 +2553,20 @@ function _allySpritesApply() {   // 8fps ticker 驅動
         }
     });
 }
-setInterval(() => { if (!document.hidden && !(typeof catchupActive === 'function' && catchupActive())) { try { _mobAnimApply(); } catch (e) {} try { _updateFreezeFx(); } catch (e) {} try { _updateMobSkillFx(); } catch (e) {} try { _allySpritesApply(); } catch (e) {} try { _playerMorphApply(); } catch (e) {} } }, Math.floor(1000 / MOB_ANIM_FPS));
+let _lastBattleAnimTick = 0;
+function _battleAnimLoop(now) {
+    requestAnimationFrame(_battleAnimLoop);
+    if (document.hidden || (typeof catchupActive === 'function' && catchupActive())) return;
+    if (now - _lastBattleAnimTick < Math.floor(1000 / MOB_ANIM_FPS)) return;
+    _lastBattleAnimTick = now;
+    try { _mobAnimApply(); } catch (e) {}
+    try { _updateFreezeFx(); } catch (e) {}
+    try { _updateMobSkillFx(); } catch (e) {}
+    try { _allySpritesApply(); } catch (e) {}
+    try { _playerMorphApply(); } catch (e) {}
+    try { if (typeof _petAnimApply === 'function') _petAnimApply(); } catch (e) {}
+}
+requestAnimationFrame(_battleAnimLoop);
 
 // 🌙 v3.6.03 掛網記憶體釋放：切到背景的瞬間清空 #vfx-layer 全部特效元素＋冰凍/怪技能追蹤 dict。
 //    背景分頁的移除管線全數停擺（animationend 不觸發·WAAPI onfinish 暫停·setTimeout 節流至 1/分鐘），
