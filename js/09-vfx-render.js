@@ -1674,6 +1674,14 @@ function mobStillImg(name, staticUrl, preferSpawn) {
 // 通用 img onerror：依 data-fb（|分隔清單）逐張退回，用盡則停。
 function _mobImgErr(img) {
     try {
+        let orig = img.getAttribute('data-orig') || img.src;
+        img.setAttribute('data-orig', orig);
+        let retry = parseInt(img.getAttribute('data-retry') || '0', 10);
+        if (retry < 3 && orig && !orig.includes('placehold.co')) {
+            img.setAttribute('data-retry', String(retry + 1));
+            setTimeout(() => { if (img && img.isConnected) img.src = orig; }, 3000 * (retry + 1));
+            return;
+        }
         let fb = (img.getAttribute('data-fb') || '').split('|').filter(Boolean);
         if (fb.length) { img.setAttribute('data-fb', fb.slice(1).join('|')); img.src = fb[0]; }
         else { img.onerror = null; }
