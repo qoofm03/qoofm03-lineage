@@ -956,7 +956,7 @@ const TRUE_SHANNA_FORM = {
 };
 // 1. 新增 Lv.90 死亡騎士（速度直接複製烈焰的死亡騎士）
 const DK_90_FORM = {
-    n: "死亡騎士(Lv90)",
+    n: "死亡騎士",
     lv: 90,
     controlOnly: true,
     apm: { '單手劍':120,'單手鈍器':103,'雙手鈍器':103,'弓':90,'十字弓':90,'單手矛':111,'雙手矛':111,'魔杖':120,'匕首':131,'雙手劍':103,'雙刀':120,'鋼爪':120,'奇古獸':120,'鎖鏈劍':111,'雙斧':120 },
@@ -967,7 +967,7 @@ const DK_90_FORM = {
 };
 
 // 2. 將兩個變身都加入「僅限變形控制戒指」清單
-const DANTES_POLY_FORM = { n: "真死亡騎士 冥皇丹特斯", lv: 99, apm: { '單手劍':124,'單手鈍器':103,'雙手鈍器':103,'弓':90,'十字弓':90,'單手矛':111,'雙手矛':111,'魔杖':120,'匕首':131,'雙手劍':103,'雙刀':120,'鋼爪':120,'奇古獸':120,'鎖鏈劍':111,'雙斧':120 }, wlk: 16, cast: 7, stun: 2, c: "text-yellow-300" };
+const DANTES_POLY_FORM = { n: "真死亡騎士 冥皇丹特斯", lv: 99, apm: { '單手劍':124,'單手鈍器':103,'雙手鈍器':103,'弓':90,'十字弓':90,'單手矛':111,'雙手矛':111,'魔杖':120,'匕首':131,'雙手劍':103,'雙刀':120,'鋼爪':120,'奇古獸':120,'鎖鏈劍':111,'雙斧':120 }, wlk: 12, cast: 7, stun: 2, c: "text-yellow-300" };
 const CONTROL_ONLY_POLY_FORMS = [SHANNA_FORM, TRUE_SHANNA_FORM, DK_90_FORM, DANTES_POLY_FORM];
 const SHANNA_APM_PROFILES = {
     full:   { '單手劍':96, '單手鈍器':84, '雙手鈍器':84, '弓':75, '十字弓':75, '單手矛':90, '雙手矛':90, '魔杖':96, '匕首':102, '雙手劍':84 },
@@ -1071,8 +1071,8 @@ function getPolyTier(lv) {
     return POLY_TIERS[POLY_TIERS.length - 1];
 }
 function findPolyForm(name) {
-    for (const t of POLY_TIERS) for (const f of t.forms) if (f.n === name) return { form: f, color: t.color };
     for (const f of CONTROL_ONLY_POLY_FORMS) if (f.n === name) return { form: f, color: f.c || "text-yellow-400" };
+    for (const t of POLY_TIERS) for (const f of t.forms) if (f.n === name) return { form: f, color: t.color };
     return null;
 }
 function makePolyState(form, color) { return Object.assign({ c: color }, form); }

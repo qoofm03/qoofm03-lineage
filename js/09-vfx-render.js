@@ -1992,8 +1992,8 @@ const MORPH_BATTLE_ANIM = new Set(['克特', '卡司特王', '思克巴女皇', 
     '亞力安', '人形殭屍', '侏儒', '哥布林', '地靈', '多羅', '妖魔', '妖魔弓箭手', '小惡魔', '巴列斯', '巴風特', '思克巴', '惡魔', '歐吉', '死亡', '狼人', '萊肯', '食人妖精王', '食屍鬼', '骷髏弓箭手', '骷髏斧手', '骷髏槍兵', '黑暗妖精刺客',   // 🧝 v3.0.50 +23 變身（惡魔＝象牙塔惡魔套裝 SET_POLY_FORMS.demon 直接同名命中）
     '反王肯恩', '吸血鬼', '巨人', '白金巡守', '賽尼斯', '銀光巡守', '阿魯巴', '黃金巡守', '黑暗巡守', '黑暗精靈',   // 🧝 v3.0.52 +10 變身（黑暗精靈＝黑暗妖精套裝 高等黑暗精靈 經別名映射）
     '卡士柏', '史巴托', '妖魔巡守', '妖魔鬥士', '巨大牛人', '巴土瑟', '暴走兔', '果凍怪', '格利芬', '歐姆民兵', '獨眼巨人', '甘地妖魔', '石頭高崙', '紙人', '羅孚妖魔', '西瑪', '那魯加妖魔', '都達瑪拉妖魔', '重裝歐姆', '長老', '阿吐巴妖魔', '雪怪', '食人妖精', '馬庫爾', '骷髏', '黑暗妖精運送員', '黑長者', '黑騎士',   // 🧝 v3.0.57 +28 變身（合計 76＝POLY_TIERS 全形態·變身動畫全數到位）
-    '真死亡騎士 冥皇丹特斯', '烈焰的死亡騎士', '莉絲安', '死亡騎士(Lv90)']);   // 🌑 v3.4.67 冥皇執行劍變身＋烈焰死騎（scroll/裝備變身·assets/morphanim 同名資料夾）；🏹 v3.5.7 莉絲安（Lv80 遠距離變身·2層body+shadow無特效層）
-const MORPH_BATTLE_ALIAS = { '真‧死亡騎士': '死亡騎士', '真‧克特': '克特', '高等黑暗精靈': '黑暗精靈', '死亡騎士(Lv90)': '死亡騎士'};   // 套裝變身→同源動畫（v3.0.52 黑暗妖精套裝→黑暗精靈·與 js/19 立繪別名一致）
+    '真死亡騎士 冥皇丹特斯', '烈焰的死亡騎士', '莉絲安', '死亡騎士']);   // 🌑 v3.4.67 冥皇執行劍變身＋烈焰死騎（scroll/裝備變身·assets/morphanim 同名資料夾）；🏹 v3.5.7 莉絲安（Lv80 遠距離變身·2層body+shadow無特效層）
+const MORPH_BATTLE_ALIAS = { '真‧死亡騎士': '死亡騎士', '真‧克特': '克特', '高等黑暗精靈': '黑暗精靈', '死亡騎士': '死亡騎士'};   // 套裝變身→同源動畫（v3.0.52 黑暗妖精套裝→黑暗精靈·與 js/19 立繪別名一致）
 // 🧭 v3.5.10 三方向變身（比照職業動態 CLASS_ANIM_3DIR）：依攻擊目標選 右前=<名>(dir2 NE)／前方=<名>F(dir1 N)／左前=<名>2(dir0 NW)。
 //   ⚠️ 名單內變身的三個資料夾必須共畫布（deploy_morph_all_3dir.js 依 morph_recover.json 逐形態一次 convert 三方向）→ 換向只換幀不重建 DOM。
 //   🧭 v3.5.11 全變身三方向大批次（64 形態＝原 3 ＋ 61 舊批次自動回復動作區塊 exact-match 部署）。v3.5.12 +骷髏·史巴托(影子源＝gfx112·用戶指認·body 於本體 gfx 動作索引取用)。v3.5.13 +5 妖魔變體(死亡動作借用甘地妖魔·body784/sh785 A3·用戶指定)＝71 形態。
@@ -2104,8 +2104,12 @@ function _classForm(p, allyGrp, morphPfx) {   // 職業形態解析：p=玩家�
     let folder = allyGrp ? fname + '2' : fname;
     return { key: 'class:' + folder + ':' + wk, domKey: 'class:' + folder + ':' + wk, base: 'assets/classanim/' + encodeURIComponent(folder) + '/', wpn: wk };
 }
+// 對應怪物 BOSS 資料夾（assets/anim/<怪物名>/）
+const MORPH_ANIM_FROM_MOB = {
+    '真死亡騎士 冥皇丹特斯': '真‧死亡騎士 冥皇丹特斯'
+};
+
 function _actorBattleForm(actor, allyGrp) {   // 玩家／傭兵戰場形態：變身優先 → 職業動態 → null
-    // 🧝 v3.5.21 真夏納（classMorph）：職業式變身→走 _classForm 管線但用專屬資料夾 <形態名><avatar>（速度資料仍由 js/02 套用）
     let _pf = actor && (actor._setPoly || ((actor.buffs && actor.buffs.poly > 0 && actor.poly) ? actor.poly : null));
     if (_pf && _pf.classMorph && actor.avatar && TRUE_SHANNA_ANIM_SETS[actor.avatar]) {
         let cf = _classForm(actor, !!allyGrp, _pf.n);
@@ -2113,7 +2117,12 @@ function _actorBattleForm(actor, allyGrp) {   // 玩家／傭兵戰場形態：�
     }
     let m = _actorMorphName(actor);
     if (m) {
-        if (MORPH_ANIM_3DIR.has(m)) {   // 🧭 v3.5.10 三方向變身：key 含朝向資料夾·domKey 不含 → 換向只換幀（同 _classForm 機制）·v3.7.65 八方向朝向折回三夾
+        // 👑 直接讀取怪物 BOSS 的動態圖資料夾（含本體與 _s 影子層）
+        if (MORPH_ANIM_FROM_MOB[m]) {
+            let mobDir = MORPH_ANIM_FROM_MOB[m];
+            return { key: 'mobmorph:' + mobDir, domKey: 'mobmorph:' + mobDir, base: 'assets/anim/' + encodeURIComponent(mobDir) + '/', wpn: null };
+        }
+        if (MORPH_ANIM_3DIR.has(m)) {
             let folder = m + _animDirSfx((actor && actor._faceD != null) ? actor._faceD : 2, false);
             return { key: 'morph:' + folder, domKey: 'morph:' + m, base: 'assets/morphanim/' + encodeURIComponent(folder) + '/', wpn: null };
         }
