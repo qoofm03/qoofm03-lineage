@@ -2107,9 +2107,7 @@ function _classForm(p, allyGrp, morphPfx) {   // 職業形態解析：p=玩家�
     return { key: 'class:' + folder + ':' + wk, domKey: 'class:' + folder + ':' + wk, base: 'assets/classanim/' + encodeURIComponent(folder) + '/', wpn: wk };
 }
 // 對應怪物 BOSS 資料夾（assets/anim/<怪物名>/）
-const MORPH_ANIM_FROM_MOB = {
-    '真死亡騎士 冥皇丹特斯': '真‧死亡騎士 冥皇丹特斯'
-};
+const MORPH_ANIM_FROM_MOB = {};
 
 function _actorBattleForm(actor, allyGrp) {   // 玩家／傭兵戰場形態：變身優先 → 職業動態 → null
     let _pf = actor && (actor._setPoly || ((actor.buffs && actor.buffs.poly > 0 && actor.poly) ? actor.poly : null));
@@ -2453,25 +2451,6 @@ function _playerMorphApply() {   // 8fps ticker 驅動（🗡️ v3.0.67 形態�
     }
     if (I.bd.src !== seq[f].src) I.bd.src = seq[f].src;
     _playerBattleCrownApply(I.cr, form, act);
-    if (form && form.key && form.key.indexOf('mobmorph:') === 0 && _pmState.el) {
-        let _flip = false;
-        let _tgtUid = (player && player._faceTgtUid != null) ? player._faceTgtUid : null;
-        if (_tgtUid == null && typeof getTarget === 'function') {
-            let _gt = getTarget();
-            if (_gt) _tgtUid = _gt.uid;
-        }
-        if (_tgtUid != null && typeof _vfxSlotRect === 'function') {
-            let _tr = _vfxSlotRect(_tgtUid);
-            let _er = _pmState.el.getBoundingClientRect();
-            if (_tr && _tr.width && _er && _er.width) {
-                _flip = (_tr.left + _tr.width / 2) > (_er.left + _er.width / 2);
-            }
-        }
-        let _tf = _flip ? 'scaleX(-1)' : '';
-        if (_pmState.el.style.transform !== _tf) _pmState.el.style.transform = _tf;
-    } else if (_pmState.el && _pmState.el.style.transform) {
-        _pmState.el.style.transform = '';
-    }
     let ss = (act === 'skill' && _useW) ? a.shadow.wskill : a.shadow[act];   // 影子：寬容（幀數不足取模·缺動作隱藏）
     if (ss && ss.length) { let sf = f < ss.length ? f : (f % ss.length); if (I.sh.style.visibility === 'hidden') I.sh.style.visibility = ''; if (I.sh.src !== ss[sf].src) I.sh.src = ss[sf].src; }
     else if (I.sh.style.visibility !== 'hidden') I.sh.style.visibility = 'hidden';
