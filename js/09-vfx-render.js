@@ -1677,9 +1677,11 @@ function _mobImgErr(img) {
         let orig = img.getAttribute('data-orig') || img.src;
         img.setAttribute('data-orig', orig);
         let retry = parseInt(img.getAttribute('data-retry') || '0', 10);
-        if (retry < 3 && orig && !orig.includes('placehold.co')) {
+        if (retry < 5 && orig && !orig.includes('placehold.co')) {
             img.setAttribute('data-retry', String(retry + 1));
-            setTimeout(() => { if (img && img.isConnected) img.src = orig; }, 3000 * (retry + 1));
+            // 加入隨機抖動時間（2~5秒 × 次數），避免多張圖同時重試再次觸發 GitHub 429 限流
+            let jitter = 2000 + Math.floor(Math.random() * 2500);
+            setTimeout(() => { if (img && img.isConnected) img.src = orig; }, jitter * (retry + 1));
             return;
         }
         let fb = (img.getAttribute('data-fb') || '').split('|').filter(Boolean);
@@ -1738,7 +1740,7 @@ function _probeFramesWin(urlFor, maxF, minF, done) {
         }
         return;
     }
-    const WIN = 6;
+    const WIN = 2;
     let results = [], next = 0, inFlight = 0, stopAt = maxF, finished = false;
     function settle() {
         if (finished) return;
@@ -2451,6 +2453,25 @@ function _playerMorphApply() {   // 8fps ticker 驅動（🗡️ v3.0.67 形態�
     }
     if (I.bd.src !== seq[f].src) I.bd.src = seq[f].src;
     _playerBattleCrownApply(I.cr, form, act);
+    if (form && form.key && form.key.indexOf('mobmorph:') === 0) {
+        let _flip = false;
+        let _tgtUid = player && player._faceTgtUid;
+        if (_tgtUid != null && typeof _vfxSlotRect === 'function' && _pmState.el) {
+            let _tr = _vfxSlotRect(_tgtUid);
+            let _er = _pmState.el.getBoundingClientRect();
+            if (_tr && _tr.width && _er && _er.width) {
+                _flip = (_tr.left + _tr.width / 2) > (_er.left + _er.width / 2);
+            }
+        }
+        let _tf = _flip ? 'scaleX(-1)' : '';
+        if (I.bd && I.bd.style.transform !== _tf) I.bd.style.transform = _tf;
+        if (I.sh && I.sh.style.transform !== _tf) I.sh.style.transform = _tf;
+        if (I.wp && I.wp.style.transform !== _tf) I.wp.style.transform = _tf;
+    } else if (I.bd && I.bd.style.transform) {
+        I.bd.style.transform = '';
+        if (I.sh) I.sh.style.transform = '';
+        if (I.wp) I.wp.style.transform = '';
+    }
     let ss = (act === 'skill' && _useW) ? a.shadow.wskill : a.shadow[act];   // 影子：寬容（幀數不足取模·缺動作隱藏）
     if (ss && ss.length) { let sf = f < ss.length ? f : (f % ss.length); if (I.sh.style.visibility === 'hidden') I.sh.style.visibility = ''; if (I.sh.src !== ss[sf].src) I.sh.src = ss[sf].src; }
     else if (I.sh.style.visibility !== 'hidden') I.sh.style.visibility = 'hidden';

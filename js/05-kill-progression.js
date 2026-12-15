@@ -153,20 +153,20 @@ function renderAuditTab() {
             + `</div>`;
     }).join('');
     el.innerHTML = `
-    <div class="flex flex-col gap-3 text-sm">
-        <div class="flex items-center justify-between">
+    <div class="flex flex-col gap-3 text-sm min-w-0 w-full">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-purple-300 font-bold text-base">本圖效率統計</span>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
                 <button onclick="toggleAuditView()" class="btn px-3 py-1 text-xs bg-indigo-900 border-indigo-600 text-indigo-200 font-bold">掉落物</button>
                 <button onclick="auditReset()" class="btn px-3 py-1 text-xs bg-slate-700 border-slate-500 text-slate-200">重置</button>
             </div>
         </div>
         <div class="text-slate-400 text-xs">已觀測 ${mins.toFixed(2)} 分鐘・擊殺 ${_audit.kills.toLocaleString()}（換地圖會自動重置）</div>
         <div class="grid grid-cols-2 gap-2">
-            <div class="bg-slate-800/60 rounded p-2"><div class="text-slate-400 text-xs">累積經驗${expNote}</div><div class="text-yellow-300 font-bold text-base">${_audit.exp.toLocaleString()}</div></div>
-            <div class="bg-slate-800/60 rounded p-2"><div class="text-slate-400 text-xs">純金幣淨增</div><div class="text-yellow-400 font-bold text-base">${gold.toLocaleString()}</div></div>
-            <div class="bg-slate-800/60 rounded p-2"><div class="text-slate-400 text-xs">經驗 / 10分</div><div class="text-amber-300 font-bold text-base">${exp10.toLocaleString()}</div></div>
-            <div class="bg-slate-800/60 rounded p-2"><div class="text-slate-400 text-xs">金幣 / 10分</div><div class="text-green-300 font-bold text-base">${gold10.toLocaleString()}</div></div>
+            <div class="bg-slate-800/60 rounded p-2 min-w-0"><div class="text-slate-400 text-xs">累積經驗${expNote}</div><div class="text-yellow-300 font-bold text-base truncate">${_audit.exp.toLocaleString()}</div></div>
+            <div class="bg-slate-800/60 rounded p-2 min-w-0"><div class="text-slate-400 text-xs">純金幣淨增</div><div class="text-yellow-400 font-bold text-base truncate">${gold.toLocaleString()}</div></div>
+            <div class="bg-slate-800/60 rounded p-2 min-w-0"><div class="text-slate-400 text-xs">經驗 / 10分</div><div class="text-amber-300 font-bold text-base truncate">${exp10.toLocaleString()}</div></div>
+            <div class="bg-slate-800/60 rounded p-2 min-w-0"><div class="text-slate-400 text-xs">金幣 / 10分</div><div class="text-green-300 font-bold text-base truncate">${gold10.toLocaleString()}</div></div>
         </div>
         <div class="border-t border-slate-700 pt-2">
             <div class="text-amber-300 font-bold mb-1">強化卷軸掉落</div>
@@ -180,9 +180,9 @@ function renderAuditTab() {
         <div class="border-t border-slate-700 pt-2">
             <div class="text-cyan-300 font-bold mb-1">自訂掉落追蹤</div>
             <div class="flex flex-col gap-1 mb-2">${watchHtml}</div>
-            <div class="flex items-center gap-2">
-                <input id="audit-add-input" type="text" placeholder="輸入物品名稱（如：相消）" class="flex-1 bg-slate-900 border border-slate-600 text-white rounded px-2 py-1 text-sm" value="${_val.replace(/"/g,'&quot;')}">
-                <button onclick="auditAddFromInput()" class="btn px-3 py-1 text-sm bg-cyan-900 border-cyan-700 text-cyan-200 font-bold">新增</button>
+            <div class="flex items-center gap-2 min-w-0">
+                <input id="audit-add-input" type="text" placeholder="輸入物品名稱（如：相消）" class="flex-1 min-w-0 w-full bg-slate-900 border border-slate-600 text-white rounded px-2 py-1 text-sm" value="${_val.replace(/"/g,'&quot;')}">
+                <button onclick="auditAddFromInput()" class="btn px-3 py-1 text-sm bg-cyan-900 border-cyan-700 text-cyan-200 font-bold shrink-0">新增</button>
             </div>
         </div>
     </div>`;
