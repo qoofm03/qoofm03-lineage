@@ -2453,10 +2453,14 @@ function _playerMorphApply() {   // 8fps ticker 驅動（🗡️ v3.0.67 形態�
     }
     if (I.bd.src !== seq[f].src) I.bd.src = seq[f].src;
     _playerBattleCrownApply(I.cr, form, act);
-    if (form && form.key && form.key.indexOf('mobmorph:') === 0) {
+    if (form && form.key && form.key.indexOf('mobmorph:') === 0 && _pmState.el) {
         let _flip = false;
-        let _tgtUid = player && player._faceTgtUid;
-        if (_tgtUid != null && typeof _vfxSlotRect === 'function' && _pmState.el) {
+        let _tgtUid = (player && player._faceTgtUid != null) ? player._faceTgtUid : null;
+        if (_tgtUid == null && typeof getTarget === 'function') {
+            let _gt = getTarget();
+            if (_gt) _tgtUid = _gt.uid;
+        }
+        if (_tgtUid != null && typeof _vfxSlotRect === 'function') {
             let _tr = _vfxSlotRect(_tgtUid);
             let _er = _pmState.el.getBoundingClientRect();
             if (_tr && _tr.width && _er && _er.width) {
@@ -2464,13 +2468,9 @@ function _playerMorphApply() {   // 8fps ticker 驅動（🗡️ v3.0.67 形態�
             }
         }
         let _tf = _flip ? 'scaleX(-1)' : '';
-        if (I.bd && I.bd.style.transform !== _tf) I.bd.style.transform = _tf;
-        if (I.sh && I.sh.style.transform !== _tf) I.sh.style.transform = _tf;
-        if (I.wp && I.wp.style.transform !== _tf) I.wp.style.transform = _tf;
-    } else if (I.bd && I.bd.style.transform) {
-        I.bd.style.transform = '';
-        if (I.sh) I.sh.style.transform = '';
-        if (I.wp) I.wp.style.transform = '';
+        if (_pmState.el.style.transform !== _tf) _pmState.el.style.transform = _tf;
+    } else if (_pmState.el && _pmState.el.style.transform) {
+        _pmState.el.style.transform = '';
     }
     let ss = (act === 'skill' && _useW) ? a.shadow.wskill : a.shadow[act];   // 影子：寬容（幀數不足取模·缺動作隱藏）
     if (ss && ss.length) { let sf = f < ss.length ? f : (f % ss.length); if (I.sh.style.visibility === 'hidden') I.sh.style.visibility = ''; if (I.sh.src !== ss[sf].src) I.sh.src = ss[sf].src; }
