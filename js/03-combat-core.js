@@ -362,6 +362,23 @@ let _ffErrorStreak = 0;
 let _ffResumeTimer = null;
 let _ffProgressEl = null;
 
+function _ffRollRealCount(trials, p) {
+    if (trials <= 0 || p <= 0) return 0;
+    if (p >= 1) return Math.floor(trials);
+    let lambda = trials * p;
+    if (lambda < 20) {
+        // 小期望值（含稀有裝/魔法書/萬能藥/遺物）：精準卜瓦松隨機抽樣，保有真實運氣驚喜
+        let L = Math.exp(-lambda), k = 0, prod = 1;
+        do { k++; prod *= Math.random(); } while (prod > L && k < 500);
+        return k - 1;
+    }
+    // 大期望值（常規素材/卷軸/藥水）：常態近似波動
+    let std = Math.sqrt(lambda * (1 - p));
+    let u1 = Math.max(1e-9, Math.random()), u2 = Math.random();
+    let z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    return Math.max(0, Math.round(lambda + z * std));
+}
+
 function _ffFastCompress() {
     if (!_ffAcc || _ffAcc.ticks <= 0 || _tickDebt < TICK_MS) return;
     let remTicks = Math.floor(_tickDebt / TICK_MS);
@@ -373,25 +390,12 @@ function _ffFastCompress() {
         if (goldDiff > 0) player.gold += Math.floor(goldDiff * mult);
         else if (goldDiff < 0) player.gold = Math.max(0, player.gold + Math.floor(goldDiff * mult));
 
-        // 2. 按實測淨變化結算掉落物品（含傳統模式 +1~+12）與消耗品扣除
+        // 2. 消耗品（藥水、箭矢等淨減少的物資）依實測消耗速率扣除
         let invNow = _ffInventoryCounts();
         let allIds = new Set([...Object.keys(_ffAcc.invStart || {}), ...Object.keys(invNow)]);
         allIds.forEach(id => {
             let diff = (invNow[id] || 0) - ((_ffAcc.invStart || {})[id] || 0);
-            let d = (typeof DB !== 'undefined' && DB.items) ? DB.items[id] : null;
-            if (!d) return;
-            if (diff > 0 && typeof gainItem === 'function') {
-                let extraQty = Math.floor(diff * mult);
-                if (extraQty > 0) {
-                    let isEquip = !d.isArrow && (d.type === 'wpn' || d.type === 'arm' || d.type === 'acc');
-                    if (isEquip) {
-                        let capQty = Math.min(extraQty, 200);
-                        for (let q = 0; q < capQty; q++) gainItem(id, 1, true, false);
-                    } else {
-                        gainItem(id, extraQty, true, false);
-                    }
-                }
-            } else if (diff < 0) {
+            if (diff < 0) {
                 let needDeduct = Math.floor(Math.abs(diff) * mult);
                 if (needDeduct > 0 && Array.isArray(player.inv)) {
                     for (let k = player.inv.length - 1; k >= 0 && needDeduct > 0; k--) {
@@ -407,7 +411,98 @@ function _ffFastCompress() {
             }
         });
 
-        // 3. 按實測效率結算玩家、傭兵與寵物經驗值
+        // 3. 剩餘時間的「真實機率掉落結算」（裝備、魔法書、6種萬能藥、素材、席琳結晶全走真實掉率，不乘前2.5分鐘運氣）
+        let sampleKills = _ffAcc.kills || 0;
+        let estRemKills = Math.floor(sampleKills * mult);
+        let pool = (typeof DB !== 'undefined' && DB.maps && mapState) ? DB.maps[mapState.current] : null;
+        if (estRemKills > 0 && Array.isArray(pool) && pool.length > 0 && typeof gainItem === 'function') {
+            let validMobs = pool.map(mid => DB.mobs[mid]).filter(m => m && !m.siegeEnemy && !m.pledgeEnemy && m.race !== '建築');
+            if (validMobs.length > 0) {
+                let isSherine = (typeof sherineWorldActive === 'function' && sherineWorldActive() && !(typeof isSiegeArea === 'function' && isSiegeArea(mapState.current)));
+                let isMad = isSherine && (typeof sherineMadActive === 'function' && sherineMadActive());
+                let dropBase = isSherine ? (isMad ? 5 : 3) : 1;
+                let pMult = (typeof partyRewardMult === 'function') ? partyRewardMult() : 1;
+                let cMult = (typeof classicDropMult === 'function') ? classicDropMult() : 1;
+                let relicX2 = (typeof mainPlayerHasEquippedEffect === 'function' && mainPlayerHasEquippedEffect('relicDropX2')) ? 2 : 1;
+                let killsPerMob = estRemKills / validMobs.length;
+
+                // 3-1. 彙整該地圖所有怪物的真實掉落率（含一般掉落、黑妖武器/水晶、龍騎、戰士、記憶水晶）
+                let rateSum = {};
+                let addDropTable = (tbl, mobName, extraMult) => {
+                    if (!tbl || !tbl[mobName]) return;
+                    tbl[mobName].forEach(e => {
+                        let iid = e[0], pct = e[1];
+                        if (!DB.items[iid]) return;
+                        if (typeof trialDropBlocked === 'function' && trialDropBlocked(iid)) return;
+                        let rX2 = DB.items[iid].relic ? relicX2 : 1;
+                        let pOne = Math.min(1, (pct * dropBase * extraMult * rX2 * pMult) / 100);
+                        rateSum[iid] = (rateSum[iid] || 0) + pOne * killsPerMob;
+                    });
+                };
+
+                let panExpected = 0, crystalExpected = 0;
+                validMobs.forEach(m => {
+                    addDropTable(typeof MOB_DROPS !== 'undefined' ? MOB_DROPS : null, m.n, 1);
+                    addDropTable(typeof DARK_WEAPON_DROPS !== 'undefined' ? DARK_WEAPON_DROPS : null, m.n, cMult);
+                    addDropTable(typeof DARK_CRYSTAL_DROPS !== 'undefined' ? DARK_CRYSTAL_DROPS : null, m.n, cMult);
+                    addDropTable(typeof DRAGON_DROPS !== 'undefined' ? DRAGON_DROPS : null, m.n, 1);
+                    addDropTable(typeof WARRIOR_DROPS !== 'undefined' ? WARRIOR_DROPS : null, m.n, cMult);
+                    addDropTable(typeof MEM_DROPS !== 'undefined' ? MEM_DROPS : null, m.n, cMult);
+
+                    // 萬能藥真實期望（Lv40+ 非血盟：一般 0.01%，頭目 1% 排除夢幻之島頭目）
+                    if ((m.lv || 0) >= 40 && m.race !== '血盟') {
+                        let panRate = m.boss ? (mapState.current === 'dream_island' ? 0 : 0.01) : 0.0001;
+                        if (panRate > 0) panExpected += Math.min(1, panRate * cMult * pMult) * killsPerMob;
+                    }
+                    // 席琳結晶真實期望
+                    if (isSherine) {
+                        let cr = (m.boss ? 0.1 : 0.0001) * (m.lv || 1) * (isMad ? 3 : 1);
+                        crystalExpected += Math.min(1, cr * cMult * pMult) * killsPerMob;
+                    }
+                });
+
+                // 3-2. 依真實期望值抽樣發放一般掉落物／裝備／魔法書
+                let _svTrad = _tradLootCtx;
+                _tradLootCtx = (typeof traditionalActive === 'function' && traditionalActive());
+                try {
+                    Object.keys(rateSum).forEach(iid => {
+                        let expected = rateSum[iid];
+                        let avgP = Math.min(0.99, expected / Math.max(1, estRemKills));
+                        let qty = _ffRollRealCount(estRemKills, avgP);
+                        if (qty > 0) {
+                            let d = DB.items[iid];
+                            let isEquip = d && !d.isArrow && (d.type === 'wpn' || d.type === 'arm' || d.type === 'acc');
+                            if (isEquip) {
+                                let capQty = Math.min(qty, 200);
+                                for (let q = 0; q < capQty; q++) gainItem(iid, 1, true, false);
+                            } else {
+                                gainItem(iid, qty, true, false);
+                            }
+                        }
+                    });
+
+                    // 3-3. 萬能藥真實掉落（6種獨立依真實機率抽樣）
+                    if (panExpected > 0) {
+                        const _PANACEA_IDS = ['panacea_str', 'panacea_dex', 'panacea_con', 'panacea_int', 'panacea_wis', 'panacea_cha'];
+                        let perPanAvgP = Math.min(0.99, (panExpected / 6) / Math.max(1, estRemKills));
+                        _PANACEA_IDS.forEach(pid => {
+                            let pQty = _ffRollRealCount(estRemKills, perPanAvgP);
+                            if (pQty > 0) gainItem(pid, pQty, true, false);
+                        });
+                    }
+
+                    // 3-4. 席琳結晶真實掉落
+                    if (crystalExpected > 0) {
+                        let crQty = _ffRollRealCount(estRemKills, Math.min(0.99, crystalExpected / Math.max(1, estRemKills)));
+                        if (crQty > 0) gainItem('sherine_crystal', crQty, true, false);
+                    }
+                } finally {
+                    _tradLootCtx = _svTrad;
+                }
+            }
+        }
+
+        // 4. 按實測效率結算玩家、傭兵與寵物經驗值
         let expDiff = _ffExpProgress() - (_ffAcc.expStart || 0);
         if (expDiff > 0) {
             let addExp = Math.floor(expDiff * mult);
