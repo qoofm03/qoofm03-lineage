@@ -1477,8 +1477,8 @@ function _petAnimApply() {
         let host = _petLayerHost();
         let layer = _petLayerEl();
         if (!host || !layer) return;
-        let outs = (typeof player !== 'undefined' && player && player.cls) ? petsOutList() : [];
-        if (typeof summonRenderList === 'function') outs = outs.concat(summonRenderList());   // 🧙 v3.2.19 召喚物 v2 共用寵物圖層（同欄位協定：uid/form/_px/_py/_dir/_animAct/_downed）
+        let outs = (typeof player !== 'undefined' && player && player.cls && !_getPetOpt('hidePet', false)) ? petsOutList() : [];
+        if (!_getPetOpt('hideSummon', false) && typeof summonRenderList === 'function') outs = outs.concat(summonRenderList());   // 🧙 勾選「隱藏召喚物」時不渲染戰場動態
         if (typeof guardRenderList === 'function') outs = outs.concat(guardRenderList());   // 🏰 城堡護衛 v2 共用寵物圖層（同欄位協定·八方向 assets/anim/<form>/d<dir>）
         let show = _petInWild() && !(bv && bv.classList.contains('hidden'));
         // 清掉不在場的
@@ -1634,13 +1634,25 @@ setInterval(() => {
                 <label class="flex items-center gap-1.5 cursor-pointer text-amber-300 select-none whitespace-nowrap" style="font-size:12px;">
                     <input type="checkbox" id="pet-opt-atk">
                     <span>寵物攻擊模式</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-violet-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="pet-opt-hide-summon">
+                    <span>隱藏召喚物</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-sky-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="pet-opt-hide-pet">
+                    <span>隱藏寵物</span>
                 </label>`;
             arrowLabel.parentElement.insertBefore(box, arrowLabel.nextSibling);
 
             let gChk = document.getElementById('pet-opt-green');
             let aChk = document.getElementById('pet-opt-atk');
+            let hsChk = document.getElementById('pet-opt-hide-summon');
+            let hpChk = document.getElementById('pet-opt-hide-pet');
             gChk.checked = _getPetOpt('green', false);
             aChk.checked = _getPetOpt('atk', true);
+            hsChk.checked = _getPetOpt('hideSummon', false);
+            hpChk.checked = _getPetOpt('hidePet', false);
 
             gChk.addEventListener('change', e => {
                 _setPetOpt('green', e.target.checked);
@@ -1650,6 +1662,14 @@ setInterval(() => {
                 _setPetOpt('atk', on);
                 player.config.petAttack = on;
                 logSys(on ? '🐾 寵物已切換為【主動攻擊】模式。' : '🐾 寵物已切換為【原地休息】模式。');
+            });
+            hsChk.addEventListener('change', e => {
+                _setPetOpt('hideSummon', e.target.checked);
+                if (typeof _petAnimApply === 'function') _petAnimApply();
+            });
+            hpChk.addEventListener('change', e => {
+                _setPetOpt('hidePet', e.target.checked);
+                if (typeof _petAnimApply === 'function') _petAnimApply();
             });
         }
     } catch (e) {}
