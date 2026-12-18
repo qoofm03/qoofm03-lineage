@@ -1634,25 +1634,13 @@ setInterval(() => {
                 <label class="flex items-center gap-1.5 cursor-pointer text-amber-300 select-none whitespace-nowrap" style="font-size:12px;">
                     <input type="checkbox" id="pet-opt-atk">
                     <span>寵物攻擊模式</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer text-violet-300 select-none whitespace-nowrap" style="font-size:12px;">
-                    <input type="checkbox" id="pet-opt-hide-summon">
-                    <span>隱藏召喚物</span>
-                </label>
-                <label class="flex items-center gap-1.5 cursor-pointer text-sky-300 select-none whitespace-nowrap" style="font-size:12px;">
-                    <input type="checkbox" id="pet-opt-hide-pet">
-                    <span>隱藏寵物</span>
                 </label>`;
             arrowLabel.parentElement.insertBefore(box, arrowLabel.nextSibling);
 
             let gChk = document.getElementById('pet-opt-green');
             let aChk = document.getElementById('pet-opt-atk');
-            let hsChk = document.getElementById('pet-opt-hide-summon');
-            let hpChk = document.getElementById('pet-opt-hide-pet');
             gChk.checked = _getPetOpt('green', false);
             aChk.checked = _getPetOpt('atk', true);
-            hsChk.checked = _getPetOpt('hideSummon', false);
-            hpChk.checked = _getPetOpt('hidePet', false);
 
             gChk.addEventListener('change', e => {
                 _setPetOpt('green', e.target.checked);
@@ -1662,14 +1650,6 @@ setInterval(() => {
                 _setPetOpt('atk', on);
                 player.config.petAttack = on;
                 logSys(on ? '🐾 寵物已切換為【主動攻擊】模式。' : '🐾 寵物已切換為【原地休息】模式。');
-            });
-            hsChk.addEventListener('change', e => {
-                _setPetOpt('hideSummon', e.target.checked);
-                if (typeof _petAnimApply === 'function') _petAnimApply();
-            });
-            hpChk.addEventListener('change', e => {
-                _setPetOpt('hidePet', e.target.checked);
-                if (typeof _petAnimApply === 'function') _petAnimApply();
             });
         }
     } catch (e) {}

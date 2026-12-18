@@ -937,20 +937,32 @@ setInterval(() => {
             box.id = 'sum-custom-opts';
             box.style.cssText = 'grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding-top: 4px; margin-top: 2px;';
             box.innerHTML = `
-                <label class="flex items-center gap-1.5 cursor-pointer text-cyan-300 select-none whitespace-nowrap" style="font-size:12px;">
-                    <input type="checkbox" id="sum-opt-green">
+                <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="summon-opt-green">
                     <span>召喚物喝綠水</span>
                 </label>
-                <label class="flex items-center gap-1.5 cursor-pointer text-purple-300 select-none whitespace-nowrap" style="font-size:12px;">
-                    <input type="checkbox" id="sum-opt-atk">
+                <label class="flex items-center gap-1.5 cursor-pointer text-amber-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="summon-opt-atk">
                     <span>召喚物攻擊模式</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-violet-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="pet-opt-hide-summon">
+                    <span>隱藏召喚物</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer text-sky-300 select-none whitespace-nowrap" style="font-size:12px;">
+                    <input type="checkbox" id="pet-opt-hide-pet">
+                    <span>隱藏寵物</span>
                 </label>`;
             anchor.parentElement.insertBefore(box, anchor.nextSibling);
 
-            let gChk = document.getElementById('sum-opt-green');
-            let aChk = document.getElementById('sum-opt-atk');
+            let gChk = document.getElementById('summon-opt-green');
+            let aChk = document.getElementById('summon-opt-atk');
+            let hsChk = document.getElementById('pet-opt-hide-summon');
+            let hpChk = document.getElementById('pet-opt-hide-pet');
             gChk.checked = _getSumOpt('green', false);
             aChk.checked = _getSumOpt('atk', true);
+            if (hsChk && typeof _getPetOpt === 'function') hsChk.checked = _getPetOpt('hideSummon', false);
+            if (hpChk && typeof _getPetOpt === 'function') hpChk.checked = _getPetOpt('hidePet', false);
 
             gChk.addEventListener('change', e => {
                 _setSumOpt('green', e.target.checked);
@@ -960,6 +972,14 @@ setInterval(() => {
                 _setSumOpt('atk', on);
                 player.config.summonAttack = on;
                 logSys(on ? '🧙 召喚物已切換為【主動攻擊】模式。' : '🧙 召喚物已切換為【原地休息】模式。');
+            });
+            if (hsChk) hsChk.addEventListener('change', e => {
+                if (typeof _setPetOpt === 'function') _setPetOpt('hideSummon', e.target.checked);
+                if (typeof _petAnimApply === 'function') _petAnimApply();
+            });
+            if (hpChk) hpChk.addEventListener('change', e => {
+                if (typeof _setPetOpt === 'function') _setPetOpt('hidePet', e.target.checked);
+                if (typeof _petAnimApply === 'function') _petAnimApply();
             });
         }
     } catch (e) {}
