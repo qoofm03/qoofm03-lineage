@@ -479,7 +479,7 @@ function _mercEmploymentBootstrapCurrentRole(classicMode, currentId) {
     if (_mercEmploymentBootKey === bootKey) return;
     _mercEmploymentBootKey = bootKey;
     let rows = _mercEmploymentRead(classicMode);
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 24; n++) {
         if (String(n) === String(currentSlot)) continue;
         let leader = _mercSavedRole(n);
         if (!leader || !!leader.classicMode !== classicMode) { _mercEmployerBucketRemove(classicMode, n); continue; }   // 🧹 v3.7.95 僱主已不存在/換模式→連同 bucket 清掉，否則徽章永遠洗不掉
@@ -504,7 +504,7 @@ function currentRoleMercenaryEmployer() {
     _mercEmploymentBootstrapCurrentRole(classicMode, currentId);
     let rows = _mercEmploymentRead(classicMode);
     let matches = [];
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 24; n++) {
         if (String(n) === String(currentSlot)) continue;
         let bucket = _mercEmployerBucketRead(classicMode, n);
         if (!bucket) continue;
@@ -562,7 +562,7 @@ function mercEmployerOfSlot(slotN, who) {
     let id = _mercRoleIdentity({ cls: cls, name: who.name, enSeed: who.enSeed });
     if (!id) return null;
     let classicMode = !!(who.classicMode != null ? who.classicMode : who.classic);
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 24; n++) {
         if (String(n) === String(slotN)) continue;
         let bucket = _mercEmployerBucketRead(classicMode, n);
         if (!bucket) continue;
@@ -582,7 +582,7 @@ function mercEmploymentMap() {
     let map = Object.create(null);
     if (!player || !player.cls) return map;
     let classicMode = !!player.classicMode;
-    for (let n = 1; n <= 8; n++) {
+    for (let n = 1; n <= 24; n++) {
         if (String(n) === String(currentSlot)) continue;                 // 自己不算「別的僱主」
         let leader = _mercSavedRole(n);
         if (!leader || !!leader.classicMode !== classicMode) continue;   // 跨模式本來就不能互相招募
@@ -3403,6 +3403,12 @@ function refreshAllyOnce(slotN) {
     if (!fresh) {
         player.allies = player.allies.filter(a => a && a._slot !== slotN);
         return { kind: 'dismiss', msg: `<span class="text-amber-300">存檔 ${slotN} 已無可用角色，隊員已解散。</span>${m ? ' ' + m : ''}` };
+    }
+    // 🛡️ 防止經驗尚未被來源角色領取時，回村刷新把已練到的等級蓋回 Lv.1
+    if ((cur.lv || 1) > (fresh.lv || 1) || ((cur.lv || 1) === (fresh.lv || 1) && (cur.exp || 0) > (fresh.exp || 0))) {
+        fresh.lv = cur.lv;
+        fresh.exp = cur.exp || 0;
+        try { _allyLevelRecompute(fresh); fresh.curHp = fresh.mhp; fresh.mp = fresh.mmp; } catch (e) {}
     }
     if (_pendingAlignment) fresh.alignmentValue = _effectiveAlignment;   // 帳本尚未由來源角色領取前，維持隊伍中已取得的性向效果
     fresh._hiredAt = Number(cur._hiredAt) || 0;   // 🧑‍🤝‍🧑 v3.7.93 重建快照不能重設招募時刻，否則每次進安全區都會把自己的獨佔順位往後推
