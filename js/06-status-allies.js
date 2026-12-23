@@ -3548,21 +3548,32 @@ function _settleAllyExpDirect(ally, reason) {
         if (!ally) return '';
         let banked = Math.max(0, Math.floor(Number(ally._expGained) || 0));
         let alignmentDelta = Math.trunc(Number(ally._alignmentDelta) || 0);
-        if (banked <= 0 && !alignmentDelta) return '';
+        let allyLv = Math.max(1, Math.floor(Number(ally.lv) || 1));
+        let allyExp = Math.max(0, Math.floor(Number(ally.exp) || 0));
 
         let ctx = _allyManagerSource(ally._slot, false);
         if (!ctx || (ally.enSeed && ctx.source.enSeed && ally.enSeed !== ctx.source.enSeed)) return null;
         let beforeLv = Math.max(1, Math.floor(Number(ctx.source.lv) || 1));
+        let beforeExp = Math.max(0, Math.floor(Number(ctx.source.exp) || 0));
+        let needLvSync = allyLv > beforeLv || (allyLv === beforeLv && allyExp > beforeExp);
+        if (banked <= 0 && !alignmentDelta && !needLvSync) return '';
         try {
             _withAllyEquipmentContext(ctx.source, () => {
                 if (banked > 0) {
-                    ctx.source.exp = Math.max(0, Math.floor(Number(ctx.source.exp) || 0)) + banked;
+                    ctx.source.exp = beforeExp + banked;
                     while ((ctx.source.lv || 1) < 100 && ctx.source.exp >= getExpReq(ctx.source.lv)) {
                         ctx.source.exp -= getExpReq(ctx.source.lv);
                         ctx.source.lv++;
                         if (ctx.source.lv >= 50) ctx.source.bonus = (ctx.source.bonus || 0) + 1;
                     }
                     if ((ctx.source.lv || 1) >= 100) ctx.source.exp = 0;
+                }
+                if (allyLv > (ctx.source.lv || 1) || (allyLv === (ctx.source.lv || 1) && allyExp > (ctx.source.exp || 0))) {
+                    while ((ctx.source.lv || 1) < allyLv) {
+                        ctx.source.lv++;
+                        if (ctx.source.lv >= 50) ctx.source.bonus = (ctx.source.bonus || 0) + 1;
+                    }
+                    ctx.source.exp = (ctx.source.lv || 1) >= 100 ? 0 : allyExp;
                 }
                 if (alignmentDelta) {
                     let value = (Number(ctx.source.alignmentValue) || 0) + alignmentDelta;
@@ -3575,9 +3586,10 @@ function _settleAllyExpDirect(ally, reason) {
 
         ally._expGained = 0;
         ally._alignmentDelta = 0;
-        try { saveGame(); } catch (e) {}   // 來源角色已先寫入，隊長快照必須立刻歸零，避免重載後重複結算。
+        try { saveGame(); } catch (e) {}
         let parts = [];
         if (banked > 0) parts.push(`${banked.toLocaleString()} 經驗`);
+        if ((ctx.source.lv || 1) > beforeLv) parts.push(`等級同步至 Lv.${ctx.source.lv}`);
         if (alignmentDelta) parts.push(`性向 ${alignmentDelta > 0 ? '+' : ''}${alignmentDelta.toLocaleString()}`);
         return `<span class="text-emerald-300">${ally._allyName} 累積的 ${parts.join('、')}已直接結算至來源角色。</span>`;
     } catch (e) { return null; }
@@ -3641,7 +3653,11 @@ function toggleAlly(slotN) {
     if (isAllyActive(slotN)) {
         let _dis = player.allies.find(a => a && a._slot === slotN);
         if (_dis) snapshotMercPrefs(_dis);   // 🤝 v3.4.23 解散前記住喝水＋技能設定，供同一角色再次招募時還原
-        let _expMsg = _dis ? _settleAllyExp(_dis, 'dismiss') : '';   // 🤝 v2.6.68 解雇＝記一筆待領經驗（帳本制·不直接改寫來源存檔）
+        let _expMsg = '';
+        if (_dis) {
+            _expMsg = _settleAllyExpDirect(_dis, 'dismiss');
+            if (_expMsg === null) _expMsg = _settleAllyExp(_dis, 'dismiss');
+        }
         player.allies = player.allies.filter(a => a && a._slot !== slotN);
         logSys(`協力傭兵（存檔 ${slotN}）已解散。${_expMsg}`);
     } else {
@@ -4144,7 +4160,7 @@ function dismissAllAllies() {
     let n = (player.allies || []).length;
     if (!n) { logSys('<span class="text-slate-400">目前沒有上場的協力傭兵。</span>'); return; }
     if (!confirm(`確定要解除全部 ${n} 名協力傭兵嗎？\n（累積經驗會記入待領帳本，各角色下次載入或回村時領取）`)) return;
-    (player.allies || []).forEach(a => { snapshotMercPrefs(a); let m = _settleAllyExp(a, 'dismiss'); if (m) logSys(m); });   // 🤝 v3.4.23 先記住各傭兵設定 + v2.6.68 各自記一筆待領經驗（帳本制·不直接改寫來源存檔）
+    (player.allies || []).forEach(a => { snapshotMercPrefs(a); let m = _settleAllyExpDirect(a, 'dismiss'); if (m === null) m = _settleAllyExp(a, 'dismiss'); if (m) logSys(m); });
     player.allies = [];
     logSys(`<span class="text-amber-300">已解除全部協力傭兵（共 ${n} 名）。</span>`);
     saveGame(); syncMercenaryEmploymentRegistry(true); updateUI();
